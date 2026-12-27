@@ -1,9 +1,11 @@
 # OpenLove
 
-Love is the highest level of everything.
+**[繁體中文](README.md) | [English](README.en.md)**
 
-Live: https://openlove.dawnstudio.app/
+愛是萬物的最高層次。
 
-Status: Founding — initialized, first release in preparation.
+網站：https://openlove.dawnstudio.app/
 
-Source: founding idea file in Dawn's records (2026-11-21).
+狀態：創始階段 — 已初始化，首個版本準備中。
+
+來源：Dawn 紀錄中的創始構想檔案（2026-11-21）。
