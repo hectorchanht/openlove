@@ -6,6 +6,9 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { createServer } from 'node:http'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { shellFiles, diffBuild, checkOrigin } from './live-check.mjs'
 
 const HTML = '<script type="module" src="/assets/a.js"></script><link rel="stylesheet" href="/_app/b.css"><link rel="icon" href="/favicon.svg"><script src="https://cdn.x/c.js"></script>'
@@ -36,4 +39,61 @@ test('drift (other bundle, missing file, unreachable origin) fails', async () =>
   assert.deepEqual(r.misses.map((m) => m.path), ['/_app/b.css', '/assets/a.js'])
   const down = await checkOrigin(out(), 'https://x.test', async () => { throw new Error('down') })
   assert.equal(down.misses.length, 3)
+})
+test('a non-200 answer is drift even when the body matches', async () => {
+  const same = served({ '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B' })
+  const r = await checkOrigin(out(), 'https://x.test', async (url) => new Response(await (await same(url)).arrayBuffer(), { status: 503 }))
+  assert.equal(r.misses.length, 3)
+  assert.ok(r.misses.every((m) => m.got === null))
+})
+test('a trailing slash on the origin does not double the path; caches are bypassed', async () => {
+  const seen = []
+  await checkOrigin(out(), 'https://x.test/', async (url, init) => { seen.push([url, init.headers['cache-control']]); return new Response('') })
+  assert.deepEqual(seen, ['/', '/_app/b.css', '/assets/a.js'].map((p) => ['https://x.test' + p, 'no-cache']))
+})
+test('a referenced file missing from the build throws, never passes', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'live-check-'))
+  writeFileSync(join(d, 'index.html'), HTML)
+  await assert.rejects(checkOrigin(d, 'https://x.test', served({})), { code: 'ENOENT' })
+})
+
+// The workflow acts on the CLI exit code alone (0 = done, else retry, then roll back).
+const CLI = fileURLToPath(new URL('./live-check.mjs', import.meta.url))
+const cli = (...args) => new Promise((done, fail) => {
+  const p = spawn(process.execPath, [CLI, ...args])
+  let text = ''
+  p.stdout.on('data', (d) => { text += d }); p.stderr.on('data', (d) => { text += d })
+  p.on('error', fail); p.on('close', (code) => done({ code, text }))
+})
+async function origin(t, files) {
+  const s = createServer((req, res) => {
+    const body = files[req.url]
+    res.writeHead(body === undefined ? 404 : 200, { connection: 'close' }); res.end(body)
+  })
+  await new Promise((ok) => s.listen(0, '127.0.0.1', ok))
+  t.after(() => s.close())
+  return `http://127.0.0.1:${s.address().port}`
+}
+const GOOD = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B' }
+
+test('CLI exits 2 without an out dir or an origin', async () => {
+  assert.equal((await cli()).code, 2)
+  assert.equal((await cli('_site')).code, 2)
+})
+test('CLI exits 0 when the origin serves this build', async (t) => {
+  const r = await cli(out(), await origin(t, GOOD))
+  assert.equal(r.code, 0, r.text)
+  assert.match(r.text, /live ok/)
+})
+test('CLI exits 1 and names the file when any one origin drifts', async (t) => {
+  const good = await origin(t, GOOD), old = await origin(t, { ...GOOD, '/assets/a.js': 'old' })
+  const r = await cli(out(), old, good)
+  assert.equal(r.code, 1, r.text)
+  assert.ok(r.text.includes(`FAIL ${old}/assets/a.js`), r.text)
+})
+
+// Known gap (todo = reported, does not fail the run): a cache-busted ref is skipped,
+// so a stale bundle behind it reads as "live ok". index.html has no such ref today.
+test('checks scripts/styles referenced with a query string', { todo: 'shellFiles skips /x.js?v=1' }, () => {
+  assert.deepEqual(shellFiles('<script src="/a.js?v=1"></script>'), ['/', '/a.js'])
 })
