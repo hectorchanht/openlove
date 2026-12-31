@@ -36,11 +36,13 @@ jobs:
         with:
           node-version: 22
       - name: Tests (gate)
-        run: python3 .smoke/check-site.py
+        run: python3 .smoke/check-site.py --no-live
       - name: Stage site files
-        run: mkdir -p _site && cp index.html favicon.svg og.png _site/
-      - name: Live-check seam test
-        run: node --test .github/deploy/live-check.test.mjs
+        run: mkdir -p _site && cp index.html daily.js 404.html favicon.svg og.png sitemap.xml robots.txt _site/
+      - name: Deploy seam tests
+        run: node --test .github/deploy/*.test.mjs
+      - name: Browser tests
+        run: npm ci --prefix test && npm test --prefix test
       - name: Credentials present
         if: env.PROD == 'true' && (env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '')
         run: |
