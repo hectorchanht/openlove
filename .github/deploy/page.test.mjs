@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8')
 const HTML = read('index.html')
 
-const LESSONS = Object.fromEntries(['fish-test.html', 'family.html', 'partner.html', 'friends.html', 'strangers.html'].map((f) => [f, read(f)]))
+const LESSONS = Object.fromEntries(['fish-test.html', 'family.html', 'partner.html', 'friends.html', 'strangers.html', 'oneself.html', 'enemies.html'].map((f) => [f, read(f)]))
 const PAGES = { 'index.html': HTML, ...LESSONS }
 
 test('every translated element has both languages and starts in English', () => {
@@ -87,11 +87,11 @@ test('every lesson ends with the same help section', () => {
   const help = (h) => h.match(/<section class="case" id="help">[\s\S]*?<\/section>\n<\/main>/)[0]
   for (const [file, html] of Object.entries(LESSONS)) assert.equal(help(html), help(LESSONS['fish-test.html']), file)
 })
-test('the roadmap lists finished steps, one next step, then planned steps, as the founding brief does', () => {
+test('the roadmap lists finished steps, one next step, then any planned steps, as the founding brief does', () => {
   const items = [...HTML.match(/ROADMAP<\/h2>\s*<ol>([\s\S]*?)<\/ol>/)[1].matchAll(/data-en="([^"]+)" data-zh="([^"]+)"/g)]
   const kind = (en) => /\(done \d{4}-\d\d-\d\d\)$/.test(en) ? 'done' : /\(next\)$/.test(en) ? 'next' : 'planned'
   const kinds = items.map(([, en]) => kind(en))
-  assert.match(kinds.join(' '), /^(done )+next( planned)+$/)
+  assert.match(kinds.join(' '), /^(done )+next( planned)*$/)
   items.forEach(([, en, zh], i) => assert.equal(/完成）$/.test(zh) ? 'done' : /（下一步）$/.test(zh) ? 'next' : 'planned', kinds[i], en))
   const brief = read('docs/founding-brief.md').match(/## Roadmap\n([\s\S]*?)\n## /)[1].match(/^\d+\. .*$/gm)
   assert.deepEqual(brief.map((l) => /Done \d{4}/.test(l)), kinds.map((k) => k === 'done'))

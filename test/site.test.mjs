@@ -201,10 +201,10 @@ test('繁中 translates the whole page, is in the URL, and is remembered', async
 test('the roadmap shows real next steps in both languages and links the founding brief', async (t) => {
   const page = await visit(t);
   const steps = () => page.locator('h2:has-text("ROADMAP") + ol, h2:has-text("路線圖") + ol').innerText();
-  assert.match(await steps(), /friends and strangers.*\(done 2027-01-01\)\n.*oneself and for enemies.*\(next\)/s);
+  assert.match(await steps(), /oneself and for enemies.*\(done 2027-01-01\)\n.*One record on your Dawn account.*\(next\)/s);
   assert.equal(await page.getAttribute('#briefLink', 'href'), 'https://github.com/hectorchanht/openlove/blob/main/docs/founding-brief.md');
   await page.click('#langBtn');
-  assert.match(await steps(), /自己與敵人.*（下一步）/);
+  assert.match(await steps(), /自己與敵人.*完成）\n.*Dawn 帳戶.*（下一步）/s);
 });
 
 const LESSONS = {
@@ -213,6 +213,8 @@ const LESSONS = {
   '/partner': { cases: ['read', 'map', 'fix', 'messages', 'back', 'quiet'], id: 'hear-today', under: 'attend', hidden: /do not know yet|possession/, words: [/What was today like for you/, /你今日過得怎樣/], from: [/partner lesson/, /伴侶一課/] },
   '/friends': { cases: ['friday', 'catch', 'door', 'short', 'place', 'years'], id: 'good-news', under: 'say', hidden: /glad of the door|never got its moment/, words: [/What has gone well for you lately/, /最近有甚麼好事/], from: [/friends lesson/, /朋友一課/] },
   '/strangers': { cases: ['till', 'arm', 'film', 'seat', 'stairs', 'coins'], id: 'easier-minute', under: 'deed', hidden: /cashier was not seen|made harder/, words: [/What would make this minute easier for them/, /怎樣可以令對方這一刻輕鬆一點/], from: [/strangers lesson/, /陌生人一課/] },
+  '/oneself': { cases: ['figure', 'episode', 'last', 'run', 'clinic', 'sorry'], id: 'as-beloved', under: 'deed', hidden: /say that to a friend|turn off the light/, words: [/Would I treat someone I love this way/, /對所愛的人，我是否也會這樣做/], from: [/lesson on oneself/, /自己一課/] },
+  '/enemies': { cases: ['credit', 'ill', 'return', 'block', 'threat', 'loan'], id: 'wish-and-no', under: 'attend', hidden: /no is missing|good wish is missing/, words: [/wish them free of suffering.*You do not need to contact them/s, /願對方離苦.*你不必聯絡對方/s], from: [/lesson on enemies/, /敵人一課/] },
 };
 const CASES = LESSONS['/fish-test'].cases;
 
@@ -342,9 +344,20 @@ test('every lesson is linked from the home page and leads on, and ends with the 
     const help = page.locator('main > :last-child');
     assert.equal(await help.getAttribute('id'), 'help');
     assert.match(await help.innerText(), lang === 'en' ? /You do not have to stay/ : /你不必留下/);
-    assert.equal(await help.locator('a[href="https://findahelpline.com/"], a[href="tel:+85223432255"]').count(), 2);
+    assert.equal(await help.locator('a[href="https://findahelpline.com/"], a[href="tel:+85223432255"], a[href="tel:18111"]').count(), 3);
+    assert.match(await help.innerText(), lang === 'en' ? /If you think of hurting yourself[\s\S]*tell someone now/ : /若你想傷害自己[\s\S]*現在就告訴別人/);
     const lines = (await page.locator('main').innerText()).split('\n').filter((l) => l.trim());
     if (lang === 'zh') assert.deepEqual(lines.filter((l) => !/[\u4e00-\u9fff]/.test(l)), [], path);
+  }
+});
+
+test('oneself and enemies: help is one tap away before the first claim, and nobody is asked to meet or forgive', async (t) => {
+  for (const [path, to] of [['/oneself', '#help-self'], ['/enemies', '#help']]) for (const lang of ['en', 'zh']) {
+    const page = await visit(t, `${path}?lang=${lang}`);
+    assert.equal(await page.evaluate(() => !!(document.querySelector('main > p > a[href^="#help"]').compareDocumentPosition(document.querySelector('.case')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
+    await page.click(`main > p > a[href="${to}"]`);
+    assert.equal(await page.locator(path === '/oneself' ? '#help-self' : '#help h3').first().evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), true, 'the help is on screen');
+    if (path === '/enemies') assert.match(await page.locator('main').innerText(), lang === 'en' ? /do not have to meet, answer or forgive anyone/ : /不必與任何人見面，不必回覆，也不必原諒/);
   }
 });
 
