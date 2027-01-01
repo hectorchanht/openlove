@@ -201,16 +201,18 @@ test('繁中 translates the whole page, is in the URL, and is remembered', async
 test('the roadmap shows real next steps in both languages and links the founding brief', async (t) => {
   const page = await visit(t);
   const steps = () => page.locator('h2:has-text("ROADMAP") + ol, h2:has-text("路線圖") + ol').innerText();
-  assert.match(await steps(), /family and partner.*\(done 2027-01-01\)\n.*friends and strangers.*\(next\)/s);
+  assert.match(await steps(), /friends and strangers.*\(done 2027-01-01\)\n.*oneself and for enemies.*\(next\)/s);
   assert.equal(await page.getAttribute('#briefLink', 'href'), 'https://github.com/hectorchanht/openlove/blob/main/docs/founding-brief.md');
   await page.click('#langBtn');
-  assert.match(await steps(), /朋友與陌生人.*（下一步）/);
+  assert.match(await steps(), /自己與敵人.*（下一步）/);
 });
 
 const LESSONS = {
   '/fish-test': { cases: ['fish', 'desire', 'company', 'control', 'seabird', 'packing'], id: 'ask-first', under: 'deed', hidden: /appetite|does not pass/, words: [/What would make today easier/, /今日怎樣可以令你輕鬆一點/], from: [/Fish Test/, /魚之樂試金石/] },
   '/family': { cases: ['kitchen', 'good', 'alone', 'clinic', 'road', 'thursday'], id: 'their-way', under: 'deed', hidden: /less free|not freedom/, words: [/Would you like help, or would you rather/, /你想我幫忙，還是/], from: [/family lesson/, /家人一課/] },
   '/partner': { cases: ['read', 'map', 'fix', 'messages', 'back', 'quiet'], id: 'hear-today', under: 'attend', hidden: /do not know yet|possession/, words: [/What was today like for you/, /你今日過得怎樣/], from: [/partner lesson/, /伴侶一課/] },
+  '/friends': { cases: ['friday', 'catch', 'door', 'short', 'place', 'years'], id: 'good-news', under: 'say', hidden: /glad of the door|never got its moment/, words: [/What has gone well for you lately/, /最近有甚麼好事/], from: [/friends lesson/, /朋友一課/] },
+  '/strangers': { cases: ['till', 'arm', 'film', 'seat', 'stairs', 'coins'], id: 'easier-minute', under: 'deed', hidden: /cashier was not seen|made harder/, words: [/What would make this minute easier for them/, /怎樣可以令對方這一刻輕鬆一點/], from: [/strangers lesson/, /陌生人一課/] },
 };
 const CASES = LESSONS['/fish-test'].cases;
 

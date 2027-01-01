@@ -26,7 +26,7 @@ A feeling comes and goes. A process still runs on a bad day. OpenLove turns love
 3. **Do** it today.
 4. **Check** with the beloved, then change the next act.
 
-The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. The family lesson asks before helping, and the partner lesson asks about the day and listens. The weekly question is step 4: ask one person you love, note how they answered, and the answer sets next week's act. An answer given to please, or in fear, is not counted as a yes; it sets an act that takes pressure away.
+The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. The family lesson asks before helping, and the partner lesson asks about the day and listens. The friends lesson asks for good news and stays with it. The strangers lesson notices, offers, and takes yes or no. The weekly question is step 4: ask one person you love, note how they answered, and the answer sets next week's act. An answer given to please, or in fear, is not counted as a yes; it sets an act that takes pressure away.
 
 "Automatic" means that reminders and preparation run by themselves. The act itself is always done by a person.
 
@@ -71,7 +71,7 @@ Each item ships alone.
 4. [The Fish Test, lesson one](https://openlove.dawnstudio.app/fish-test): six everyday claims of love, judged before the reveal, and one act for the daily loop. Done 2027-01-01.
 5. [Ask the beloved](https://openlove.dawnstudio.app/#ask): once a week, one question for a person you love; the answer stays on the device and sets next week's act. Done 2027-01-01.
 6. Family and partner: [care or control?](https://openlove.dawnstudio.app/family) and [what was today like for them?](https://openlove.dawnstudio.app/partner) Six claims each, judged before the reveal, one act each for the daily loop, and the help section at the end. Done 2027-01-01.
-7. **Friends and strangers.** Two lessons, with acts for the loop.
+7. Friends and strangers: [would I be glad for them?](https://openlove.dawnstudio.app/friends) and [what would make this minute easier?](https://openlove.dawnstudio.app/strangers) Six claims each, judged before the reveal, one act each for the daily loop, and the help section at the end. Done 2027-01-01.
 8. **Oneself and enemies.** Two lessons, with acts for the loop and the safety limits above.
 9. **One record on the Dawn account.** Done when a day ticked on one device shows on a second after sign-in, and the signed-out page still works.
 
@@ -91,6 +91,13 @@ Each item ships alone.
 - Jacqui Smith and Jacqueline Goodnow, [Unasked-for support and unsolicited advice](https://pubmed.ncbi.nlm.nih.gov/10224636/) (1999). At every age, help nobody asked for was more unpleasant than pleasant, mainly because it implied that the person could not cope. 122 people; read in abstract only.
 - William Swann and Michael Gill, [Confidence and accuracy in person perception](https://pubmed.ncbi.nlm.nih.gov/9325592/) (1997). Longer and closer relationships raised confidence about the other without reliably raising accuracy. Dating partners and roommates; read in abstract only.
 - Tal Eyal, Mary Steffel and Nicholas Epley, [Perspective mistaking](https://static1.squarespace.com/static/55917f64e4b0cd3b4705b68c/t/5cbe54fb71c10bbdc16e0dbc/1555977471661/eyal.steffel.epley.2018.pdf) (2018). In 25 experiments, imagining another's view did not reliably make people more accurate; asking them did. Laboratory judgements, often between strangers.
+- Aristotle, [Nicomachean Ethics VIII 3](https://en.wikisource.org/wiki/Nicomachean_Ethics_(Ross)/Book_Eight), tr. Ross. Those who love for utility love what is good for themselves; those who wish well to friends for the friends' own sake are most truly friends. This is the friends question in its classical form. He held that only good people can have such friendship; we do not teach that.
+- Shelly Gable, Harry Reis, Emily Impett and Evan Asher, [What do you do when things go right?](https://pubmed.ncbi.nlm.nih.gov/15301629/) (2004). Active, constructive answers to good news went with closer relationships; quiet support, pointing out problems and ignoring it went with less closeness. The studies of answers were of dating and married couples, mostly self-reports, and show a link, not a cause. Applying them to friends is our step.
+- *Mencius*, [Gongsun Chou I](https://zh.wikisource.org/wiki/孟子/公孫丑上). Anyone who suddenly sees a child about to fall into a well is alarmed and moved, not to win the parents' favour or a good name. Care for a stranger starts before any gain is counted.
+- Amit Kumar and Nicholas Epley, [A little good goes an unexpectedly long way](https://pubmed.ncbi.nlm.nih.gov/35980709/) (2023). People who did a small kindness underestimated how good it felt to receive. Read in abstract only; the acts were gifts such as a cup of hot chocolate, not help on the stairs.
+- Xuan Zhao and Nicholas Epley, [Surprisingly happy to have helped](https://journals.sagepub.com/doi/10.1177/09567976221097615) (2022). People who needed help underestimated how willing others were to give it. So a stranger may not ask, and an offer can come first. Preprint read in part; adults in the United States.
+- Eric Wesselmann and others, [To be looked at as though air](https://www.psychologicalscience.org/news/releases/being-ignored-hurts-even-by-a-stranger.html) (2012). Passers-by who were looked through felt more disconnected than those given eye contact. One campus, a momentary effect; read through the publisher's press release.
+- Nicola Murdoch and Ivana Lessner Listiakova, [Encounters of help](https://doi.org/10.1080/09687599.2025.2579087) (2025). Disabled people are offered help they do not need, or are helped without consent; the authors advise always asking first. Interviews with six people, read in part. It speaks of experiences, not of how common they are.
 - *Visuddhimagga* IX, [The Divine Abidings](https://edhamma.github.io/vism/sphinx/build/html/ch-09.html). Loving-kindness moves from oneself to a dear friend, a neutral person, then a hostile one. We also put the hostile person last, but start with family, because they can answer.
 
 ## 中文摘要

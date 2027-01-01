@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 const read = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8')
 const HTML = read('index.html')
 
-const LESSONS = Object.fromEntries(['fish-test.html', 'family.html', 'partner.html'].map((f) => [f, read(f)]))
+const LESSONS = Object.fromEntries(['fish-test.html', 'family.html', 'partner.html', 'friends.html', 'strangers.html'].map((f) => [f, read(f)]))
 const PAGES = { 'index.html': HTML, ...LESSONS }
 
 test('every translated element has both languages and starts in English', () => {

@@ -6,6 +6,7 @@ self.DAWN_OFFLINE = [
   "/family",
   "/favicon.svg",
   "/fish-test",
+  "/friends",
   "/icon-192.png",
   "/icon-512-maskable.png",
   "/icon-512.png",
@@ -15,6 +16,7 @@ self.DAWN_OFFLINE = [
   "/site.css",
   "/site.js",
   "/site.webmanifest",
+  "/strangers",
   "https://dawnstudio.app/lib/dawn-lang/v1/dawn-lang.js",
   "https://dawnstudio.app/lib/dawn-offline/v1/dawn-offline.js"
 ];

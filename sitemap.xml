@@ -16,4 +16,12 @@
     <loc>https://openlove.dawnstudio.app/partner</loc>
     <lastmod>2027-01-01</lastmod>
   </url>
+  <url>
+    <loc>https://openlove.dawnstudio.app/friends</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://openlove.dawnstudio.app/strangers</loc>
+    <lastmod>2027-01-01</lastmod>
+  </url>
 </urlset>

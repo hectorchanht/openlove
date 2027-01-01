@@ -6,6 +6,6 @@ Love is the highest level of everything.
 
 Live: https://openlove.dawnstudio.app/
 
-Status: The daily loop, three lessons and the weekly question are live (2027-01-01). Next: lessons on friends and strangers.
+Status: The daily loop, five lessons and the weekly question are live (2027-01-01). Next: lessons on oneself and enemies.
 
 Source: founding idea file in Dawn's records (2026-11-21).
