@@ -402,7 +402,7 @@ test('weekly question: each kind of answer sets its own act, and only real words
     assert.equal((await page.carry()).next.text, kind === 'told' ? 'typed first' : undefined, kind);
     const act = await page.locator('#nextAct').innerText();
     await page.opened('2027-01-04');
-    assert.equal(await page.locator('#answerAct').innerText(), act);
+    assert.equal(await page.locator('#carriedAct').innerText(), act);
     acts.add(act);
     if (kind === 'uneasy') assert.match(act, /Do not count that yes/);
   }
