@@ -23,7 +23,7 @@ const steps = YML.slice(YML.indexOf('    steps:\n')).split(/\n {6}- /).slice(1).
   }
 })
 const step = (name) => {
-  const s = steps.find((x) => x.name.startsWith(name))
+  const s = steps.find((x) => x.name === name) ?? steps.find((x) => x.name.startsWith(name))
   assert.ok(s?.run, `deploy.yml has no run step "${name}"`)
   return s
 }
@@ -56,7 +56,11 @@ function sh(t, name, { stubs = {}, env = {} } = {}) {
 
 test('only main with PROD_DEPLOY on can touch production', () => {
   assert.match(YML, /^ {6}PROD: \$\{\{ github\.ref == 'refs\/heads\/main' && vars\.PROD_DEPLOY == 'on' \}\}$/m)
-  const touching = steps.filter((s) => /wrangler|api\.cloudflare\.com/.test(s.run))
+  const preview = step('Deploy to Cloudflare Pages preview')
+  assert.match(preview.if, /^github\.ref == 'refs\/heads\/preview' && /)
+  assert.match(preview.run, /--branch preview /)
+  assert.doesNotMatch(preview.run, /--branch main|ORIGIN|api\.cloudflare\.com/)
+  const touching = steps.filter((s) => s !== preview && /wrangler|api\.cloudflare\.com/.test(s.run))
   assert.equal(touching.length, 3)
   for (const s of touching) assert.match(s.if, /(^|&& )env\.PROD == 'true'( &&|$)/, s.name)
 })
@@ -129,7 +133,7 @@ test('the live check and the smoke check look at the same site', () => {
 // The gate on this repo's own page (script logic is tested in dawn-test-kit).
 function gate(t, breakIt = () => {}, args = ['--no-live']) {
   const d = temp(t)
-  for (const f of ['index.html', 'site.css', 'site.js', 'analytics.js', 'daily.js', 'favicon.svg', 'og.png', 'site.webmanifest', 'apple-touch-icon.png']) cpSync(join(ROOT, f), join(d, f))
+  for (const f of ['index.html', 'site.css', 'site.js', 'analytics.js', 'record.js', 'account.js', 'daily.js', 'favicon.svg', 'og.png', 'site.webmanifest', 'apple-touch-icon.png']) cpSync(join(ROOT, f), join(d, f))
   breakIt(d)
   const r = spawnSync('python3', [join(ROOT, '.smoke/check-site.py'), '--json', '--repo', d, ...args], {
     encoding: 'utf8', timeout: 60_000, env: { ...process.env, CHECK_SITE_CHROME: 'none' },
@@ -149,7 +153,7 @@ for (const [what, check, breakIt] of [
   ['END GOAL section gone', 'goal', edit(/END GOAL|最終目標/g, 'x')],
   ['ROADMAP section gone', 'roadmap', edit(/roadmap|路線圖/gi, 'x')],
   ['language button gone', 'lang', edit(/<button class="btn" id="langBtn".*?<\/button>/g, '')],
-  ['all paragraphs gone', 'text', edit(/<(p|li|span) [^>]*>[^<]*<\/\1>/g, '')],
+  ['all paragraphs gone', 'text', edit(/<(p|li|span|label|h3) [^>]*>[^<]*<\/\1>/g, '')],
   ['og.png missing', 'og', (d) => rmSync(join(d, 'og.png'))],
   ['site.css missing', 'assets', (d) => rmSync(join(d, 'site.css'))],
   ['daily.js missing', 'assets', (d) => rmSync(join(d, 'daily.js'))],

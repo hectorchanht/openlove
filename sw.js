@@ -1,5 +1,6 @@
 // Dawn Offline: what this site saves on the device. Written by `dawn-publish.mjs sync`; do not edit.
 self.DAWN_OFFLINE = [
+  "/account.js",
   "/analytics.js",
   "/apple-touch-icon.png",
   "/daily.js",
@@ -15,6 +16,7 @@ self.DAWN_OFFLINE = [
   "/lesson.js",
   "/oneself",
   "/partner",
+  "/record.js",
   "/site.css",
   "/site.js",
   "/site.webmanifest",

@@ -3,6 +3,8 @@
 // without the extension; 404.html is answered only on a miss, so it is left out)
 // and every same-origin .js/.css/.mjs file a page references must byte-match (md5)
 // what the origin serves; any miss = the origin does not serve this commit.
+// The record API must answer too (GET /api/record: JSON with a boolean `ready`): a deploy
+// that lost its functions would hide sign-in without a word.
 // Usage: node .github/deploy/live-check.mjs <outDir> <origin> [origin ...]
 // Exit 0 = every origin serves this build; 1 = drift (each miss printed).
 import { createHash } from 'node:crypto'
@@ -37,6 +39,13 @@ export async function checkOrigin(out, origin, fetchImpl = fetch) {
   return { origin, checked: files.length, misses: diffBuild(want, got) }
 }
 
+export async function checkApi(origin, fetchImpl = fetch) {
+  try {
+    const r = await fetchImpl(origin.replace(/\/$/, '') + '/api/record', { headers: { 'cache-control': 'no-cache' } })
+    return r.status === 200 && typeof (await r.json()).ready === 'boolean'
+  } catch { return false }
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [outArg, ...origins] = process.argv.slice(2)
   if (!outArg || !origins.length) { console.log('usage: live-check.mjs <outDir> <origin> [origin ...]'); process.exit(2) }
@@ -44,7 +53,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   for (const o of origins) {
     const r = await checkOrigin(resolve(outArg), o)
     for (const m of r.misses) console.log(`FAIL ${o}${m.path}  live ${m.got || 'missing'} != build ${m.want}`)
-    if (r.misses.length) bad++
+    const api = await checkApi(o)
+    if (!api) console.log(`FAIL ${o}/api/record does not answer as the record API`)
+    if (r.misses.length || !api) bad++
     else console.log(`live ok · ${o} serves this build (${r.checked} files)`)
   }
   process.exit(bad ? 1 : 0)

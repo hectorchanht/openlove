@@ -1,74 +1,9 @@
 // Real-browser tests for the seams a visitor depends on. BASE_URL=https://… runs them on a live site.
-// The local server serves only what deploy.yml stages, so a site file missing from that list is red here too.
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import http from 'node:http';
-import { after, before, describe, test } from 'node:test';
-import { chromium } from 'playwright-core';
+import { describe, test } from 'node:test';
+import { base, browser, NOW, visit } from './browser.mjs';
 
-const root = new URL('../', import.meta.url);
-const TYPES = { css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', xml: 'application/xml', png: 'image/png', webmanifest: 'application/manifest+json' };
-let base = process.env.BASE_URL?.replace(/\/$/, '');
-let server, browser;
-
-before(async () => {
-  if (!base) {
-    const staged = (await readFile(new URL('.github/workflows/deploy.yml', root), 'utf8')).match(/&& cp (.+) _site\//)[1].split(' ');
-    server = http.createServer(async (req, res) => {
-      const { pathname } = new URL(req.url, 'http://x');
-      const path = pathname === '/' ? 'index.html' : pathname.slice(1);
-      const file = staged.includes(path + '.html') ? path + '.html' : path; // as Cloudflare Pages serves it
-      const found = staged.includes(file);
-      const name = found ? file : '404.html';
-      const body = staged.includes(name) ? await readFile(new URL(name, root)) : '';
-      res.writeHead(found ? 200 : 404, { 'content-type': TYPES[name.split('.').pop()] || 'text/plain' }).end(body);
-    });
-    await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
-    base = `http://127.0.0.1:${server.address().port}`;
-  }
-  browser = await chromium.launch({ channel: 'chrome' });
-});
-after(async () => { await browser?.close(); server?.close(); });
-
-const NOW = '2026-12-31T12:00:00';
 const ALL = ['say', 'deed', 'attend'];
-
-/** A fresh visitor on a 320 px phone, at noon on 2026-12-31. */
-async function visit(t, path = '/', { log, store = {}, init, now = NOW } = {}) {
-  const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
-  t.after(() => context.close());
-  await context.addInitScript((s) => {
-    if (sessionStorage.getItem('seeded')) return;
-    sessionStorage.setItem('seeded', '1');
-    for (const k in s) localStorage.setItem(k, s[k]);
-  }, log ? { ...store, 'openlove-log': JSON.stringify(log) } : store);
-  if (init) await context.addInitScript(init);
-  const page = await context.newPage();
-  page.setDefaultTimeout(20000);
-  const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
-  await page.clock.setFixedTime(new Date(now));
-  await page.goto(base + path);
-  return Object.assign(page, {
-    errors,
-    act: (id) => page.click(`label:has([data-act="${id}"])`),
-    ticked: () => page.$$eval('[data-act]', (els) => els.filter((e) => e.checked).map((e) => e.dataset.act)),
-    now: () => page.locator('#dailyNow').innerText(),
-    run: () => page.locator('#runDays').innerText(),
-    total: () => page.locator('#allDays').innerText(),
-    carried: () => page.locator('#carried').isVisible(),
-    judge: (id, answer) => page.click(`#${id} [data-judge="${answer}"]`),
-    /** Notes how the beloved answered; `save: false` stops before the button. */
-    answer: async (kind, words, save = true) => {
-      await page.click(`label:has([data-answer="${kind}"])`);
-      if (words) await page.fill('#words', words);
-      if (save) await page.click('#saveAnswer');
-    },
-    opened: async (day) => { await page.clock.setFixedTime(new Date(day + 'T09:00:00')); await page.reload(); },
-    carry: () => page.evaluate(() => JSON.parse(localStorage.getItem('openlove-carry'))),
-    saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('openlove-log') || '{}')),
-  });
-}
 
 describe('site', { concurrency: 2 }, () => {
 

@@ -59,7 +59,7 @@ Teaching order: the Fish Test first, then family and partner, friends and strang
 - **OpenSchool:** OpenLove is its highest hall.
 - **Dawn Buddha:** sibling. It holds the law of no killing, only joy; OpenLove teaches the positive side.
 - **OpenDo:** prepares the daily deed. OpenLove links to it and does not copy it.
-- **Dawn account:** will hold the record for visitors who sign in. Until then there is one record, on the device.
+- **Dawn account:** will hold the ticks of visitors who sign in: the day and the act, never a word about another person. Lesson acts and weekly answers stay on the device. There is always one owner of the record: the device while signed out, the account once signed in. Built 2027-01-01, not switched on yet.
 
 ## Roadmap
 

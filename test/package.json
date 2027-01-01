@@ -1,7 +1,14 @@
 {
   "name": "openlove-test",
   "private": true,
-  "description": "Browser tests for the site. Kept out of the repo root so Cloudflare Pages stays build-free.",
-  "scripts": { "test": "node --test site.test.mjs" },
-  "devDependencies": { "playwright-core": "^1.55.0" }
+  "description": "Browser and API tests for the site, and the generated copy of @dawn-studio/auth. Kept out of the repo root so the site stays build-free.",
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "vendor": "node vendor.mjs"
+  },
+  "devDependencies": {
+    "@dawn-studio/auth": "https://github.com/hectorchanht/dawn-auth/releases/download/v0.6.1/dawn-studio-auth-0.6.1.tgz",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.55.0"
+  }
 }

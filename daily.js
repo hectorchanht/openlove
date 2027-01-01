@@ -1,6 +1,5 @@
-// OpenLove: the daily loop (three acts a day, the run of days, the record on this device), the act carried from a lesson,
+// OpenLove: the daily loop (three acts a day, the run of days; the record itself is in record.js), the act carried from a lesson,
 // and the weekly question whose answer sets the next week's act.
-// Record: localStorage `openlove-log` = { "2026-12-31": ["say", "deed"] }. It never leaves the device or enters the URL.
 // Carried act: localStorage `openlove-carry` = { "id": "ask-first", "done": "2026-12-31", "next": { "id": "told", "week": "2026-12-28", "text": "…" } }.
 // A lesson hands its act over as ?carry=ask-first. It stays under its act until that act is ticked, and is gone the day after.
 // `next` is the answer given in the week of that Monday. From the following Monday it is the carried act, with its words in `text`.
@@ -9,7 +8,6 @@
   'use strict';
 
   var ACTS = ['say', 'deed', 'attend'];
-  var KEY = 'openlove-log';
   var CARRY_KEY = 'openlove-carry';
   // The act each carried act belongs to, and is shown under.
   var CARRIED = { 'ask-first': 'deed', 'their-way': 'deed', 'hear-today': 'attend', 'good-news': 'say', 'easier-minute': 'deed', 'as-beloved': 'deed', 'wish-and-no': 'attend', told: 'deed', unsure: 'deed', room: 'deed', uneasy: 'deed' };
@@ -62,23 +60,10 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var boxes = document.querySelectorAll('[data-act]');
-  var unsaved = null; // the record of this visit, used only while storage refuses writes
+  var record = OpenLove.record;
   var read = OpenLove.read, write = OpenLove.write;
   var kinds = document.querySelectorAll('[data-answer]');
   var lang, shownDay, shownAct, unsavedCarry, changing;
-
-  // Damaged entries are dropped, so one bad value never hides the good days.
-  function readLog() {
-    if (unsaved) return unsaved;
-    var raw, log = {};
-    try { raw = JSON.parse(read(KEY)); } catch (e) { raw = null; }
-    if (raw && typeof raw === 'object') Object.keys(raw).forEach(function (day) {
-      if (!/^\d{4}-\d\d-\d\d$/.test(day) || !Array.isArray(raw[day])) return;
-      var acts = ACTS.filter(function (a) { return raw[day].indexOf(a) >= 0; });
-      if (acts.length) log[day] = acts;
-    });
-    return log;
-  }
 
   // What is carried now: an answer from an earlier week has become the act, and an act done before today is gone.
   function readCarry() {
@@ -125,7 +110,7 @@
   }
 
   function render() {
-    var ui = UI[lang], log = readLog();
+    var ui = UI[lang], log = record.log();
     shownDay = dayKey(dateBack(0));
     var today = log[shownDay] || [];
 
@@ -150,7 +135,7 @@
     renderAsk(ui, carry && carry.next);
 
     boxes.forEach(function (box) { box.checked = today.indexOf(box.dataset.act) >= 0; });
-    var message = ui.today[today.length] + (unsaved || unsavedCarry ? ' ' + ui.unsaved : '');
+    var message = ui.today[today.length] + (record.unsaved() || unsavedCarry ? ' ' + ui.unsaved : '');
     if ($('dailyNow').textContent !== message) $('dailyNow').textContent = message;
 
     var short = new Intl.DateTimeFormat(ui.locale, { weekday: 'narrow' });
@@ -164,6 +149,7 @@
     var run = runOfDays(log), total = Object.keys(log).filter(function (d) { return done(log, d) === 3; }).length;
     $('runDays').textContent = run ? ui.run(run) : ''; // a zero is never shown: it only discourages
     $('allDays').textContent = total ? ui.total(total) : '';
+    OpenLove.account.render(lang);
   }
 
   function showWords(el, text) { el.hidden = !text; el.textContent = text ? UI[lang].quote(text) : ''; }
@@ -212,12 +198,9 @@
   $('dropAnswer').addEventListener('click', function () { saveNext(null); fillForm(null); render(); kinds[0].focus(); });
 
   boxes.forEach(function (box) {
-    // Read again before writing: another tab may have ticked, or midnight may have passed since the last render.
     box.addEventListener('change', function () {
-      var log = readLog(), day = dayKey(dateBack(0)), act = box.dataset.act, on = box.checked;
-      var acts = ACTS.filter(function (a) { return a === act ? on : (log[day] || []).indexOf(a) >= 0; });
-      if (acts.length) log[day] = acts; else delete log[day];
-      unsaved = write(KEY, JSON.stringify(log)) ? null : log;
+      var day = dayKey(dateBack(0)), act = box.dataset.act, on = box.checked; // midnight may have passed since the last render
+      record.mark(day, act, on);
       var carry = readCarry();
       // An act that arrived at midnight and has not been on screen yet is not done by this tick.
       if (carry && CARRIED[carry.id] === act && carry.id + (carry.text || '') === shownAct) {
@@ -234,6 +217,7 @@
     box.focus();
   });
   window.addEventListener('storage', render);
+  record.watch(render);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && dayKey(dateBack(0)) !== shownDay) render(); });
 
   var here = new URL(location.href), handed = here.searchParams.get('carry');
