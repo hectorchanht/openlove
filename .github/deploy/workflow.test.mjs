@@ -129,7 +129,7 @@ test('the live check and the smoke check look at the same site', () => {
 // The gate on this repo's own page (script logic is tested in dawn-test-kit).
 function gate(t, breakIt = () => {}, args = ['--no-live']) {
   const d = temp(t)
-  for (const f of ['index.html', 'site.css', 'site.js', 'daily.js', 'favicon.svg', 'og.png']) cpSync(join(ROOT, f), join(d, f))
+  for (const f of ['index.html', 'site.css', 'site.js', 'analytics.js', 'daily.js', 'favicon.svg', 'og.png', 'site.webmanifest', 'apple-touch-icon.png']) cpSync(join(ROOT, f), join(d, f))
   breakIt(d)
   const r = spawnSync('python3', [join(ROOT, '.smoke/check-site.py'), '--json', '--repo', d, ...args], {
     encoding: 'utf8', timeout: 60_000, env: { ...process.env, CHECK_SITE_CHROME: 'none' },
