@@ -26,7 +26,7 @@ A feeling comes and goes. A process still runs on a bad day. OpenLove turns love
 3. **Do** it today.
 4. **Check** with the beloved, then change the next act.
 
-The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. The weekly question is step 4: ask one person you love, note how they answered, and the answer sets next week's act. An answer given to please, or in fear, is not counted as a yes; it sets an act that takes pressure away.
+The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. The family lesson asks before helping, and the partner lesson asks about the day and listens. The weekly question is step 4: ask one person you love, note how they answered, and the answer sets next week's act. An answer given to please, or in fear, is not counted as a yes; it sets an act that takes pressure away.
 
 "Automatic" means that reminders and preparation run by themselves. The act itself is always done by a person.
 
@@ -70,7 +70,7 @@ Each item ships alone.
 3. This brief. Done 2026-12-31.
 4. [The Fish Test, lesson one](https://openlove.dawnstudio.app/fish-test): six everyday claims of love, judged before the reveal, and one act for the daily loop. Done 2027-01-01.
 5. [Ask the beloved](https://openlove.dawnstudio.app/#ask): once a week, one question for a person you love; the answer stays on the device and sets next week's act. Done 2027-01-01.
-6. **Family and partner.** Two lessons, with acts for the loop.
+6. Family and partner: [care or control?](https://openlove.dawnstudio.app/family) and [what was today like for them?](https://openlove.dawnstudio.app/partner) Six claims each, judged before the reveal, one act each for the daily loop, and the help section at the end. Done 2027-01-01.
 7. **Friends and strangers.** Two lessons, with acts for the loop.
 8. **Oneself and enemies.** Two lessons, with acts for the loop and the safety limits above.
 9. **One record on the Dawn account.** Done when a day ticked on one device shows on a second after sign-in, and the signed-out page still works.
@@ -85,6 +85,12 @@ Each item ships alone.
 - John Gottman, [turning toward bids](https://www.gottman.com/blog/turn-toward-instead-of-away/). Newlyweds still married six years later had answered small bids for attention 86% of the time in the lab; those who divorced, 33%. This is the institute's own figure, and it shows a link, not a cause.
 - Harry Reis and Margaret Clark, [Responsiveness](https://anthonyongphd.wordpress.com/wp-content/uploads/2018/01/reis-clark-2013.pdf) (2013). Perceived partner responsiveness has three elements: feeling understood, validated and cared for. It is the receiver's feeling, so the weekly question records the beloved's answer, not the asker's opinion of their own care.
 - Karen Huang and others, [It doesn't hurt to ask](https://www.hks.harvard.edu/centers/cpl/publications/it-doesnt-hurt-ask-question-asking-increases-liking) (2017). People told to ask more questions were seen as more responsive. Read in abstract only; the studies were of conversations such as speed dates, not of long relationships.
+- Wim Beyers, Bart Soenens and Maarten Vansteenkiste, [on autonomy](https://selfdeterminationtheory.org/wp-content/uploads/2024/03/2024_BeyersSoenensVansteenkiste_EJODP.pdf) (2024), in the line of Deci and Ryan. Acting from one's own values is not the same as independence, and close relationships can support it. So "do what you like" can fail the family lesson. A conceptual paper, mainly about adolescents.
+- Bart Soenens, Edward Deci and Maarten Vansteenkiste, [How parents contribute](https://selfdeterminationtheory.org/wp-content/uploads/2020/10/2017_SoenensDeciVansteenkiste_HowParents.pdf) (2017). Supporting a child's autonomy is not the absence of rules: it goes with structure, a reason and real choice. Theory about parents and children. The family lesson applies the idea to grown children and ageing parents; that step is ours and is not tested there.
+- Avi Assor, Guy Roth and Edward Deci, [The emotional costs of parents' conditional regard](https://www.selfdeterminationtheory.org/SDT/documents/2004_AssorRothDeci.pdf) (2004). Students who felt loved only when they complied did more of what was wanted, with inner pressure and resentment. Mostly self-reports at one point in time; a link, not a cause.
+- Jacqui Smith and Jacqueline Goodnow, [Unasked-for support and unsolicited advice](https://pubmed.ncbi.nlm.nih.gov/10224636/) (1999). At every age, help nobody asked for was more unpleasant than pleasant, mainly because it implied that the person could not cope. 122 people; read in abstract only.
+- William Swann and Michael Gill, [Confidence and accuracy in person perception](https://pubmed.ncbi.nlm.nih.gov/9325592/) (1997). Longer and closer relationships raised confidence about the other without reliably raising accuracy. Dating partners and roommates; read in abstract only.
+- Tal Eyal, Mary Steffel and Nicholas Epley, [Perspective mistaking](https://static1.squarespace.com/static/55917f64e4b0cd3b4705b68c/t/5cbe54fb71c10bbdc16e0dbc/1555977471661/eyal.steffel.epley.2018.pdf) (2018). In 25 experiments, imagining another's view did not reliably make people more accurate; asking them did. Laboratory judgements, often between strangers.
 - *Visuddhimagga* IX, [The Divine Abidings](https://edhamma.github.io/vism/sphinx/build/html/ch-09.html). Loving-kindness moves from oneself to a dear friend, a neutral person, then a hostile one. We also put the hostile person last, but start with family, because they can answer.
 
 ## 中文摘要

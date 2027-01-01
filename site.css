@@ -37,6 +37,7 @@ main :is(a,input,textarea):focus-visible,.btn:focus-visible{outline:2px solid va
 textarea{display:block;width:100%;max-width:680px;padding:10px 12px;font:inherit;font-size:16px;color:var(--text);background:var(--panel2);border:1px solid var(--muted);border-radius:8px;resize:vertical;caret-color:var(--ink-pink)}
 .words{color:var(--text2);overflow-wrap:anywhere}.carried .words{font-weight:400;margin:4px 0 8px}
 /* Lessons */
+.lessons{list-style:none;margin:16px 0 0;padding:0}.lessons li{margin:0}
 .plate{display:block;width:100%;max-width:380px;height:auto;margin:20px 0 4px;fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.plate .fish{stroke:var(--ink-pink)}.plate .eye{fill:var(--ink-pink);stroke:none}
 .case{border-top:1px solid var(--line);margin-top:40px;padding-top:4px;max-width:680px}
 .case h2{color:var(--text);font-size:clamp(23px,5.6vw,31px);line-height:1.3;margin:28px 0 10px;text-wrap:balance;overflow-wrap:anywhere}

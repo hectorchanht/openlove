@@ -1,4 +1,4 @@
-// The Fish Test: each explanation opens only after the reader has judged that case, and the act opens after all of them.
+// Every lesson page: each explanation opens only after the reader has judged that case, and the act opens after all of them.
 // No score is counted or shown. Nothing is stored: the act travels to the daily loop in its link (?carry=), read by daily.js.
 (function () {
   'use strict';
@@ -10,6 +10,7 @@
   var cases = [].slice.call(document.querySelectorAll('[data-answer]'));
   var left = document.getElementById('left');
   var carry = document.getElementById('carry');
+  var act = new URL(carry.href).searchParams.get('carry'); // each page names its own act in its link
   var lang;
 
   function render() {
@@ -36,7 +37,7 @@
   });
   OpenLove.language(function (l) {
     lang = l;
-    carry.href = '/?carry=ask-first&lang=' + l + '#daily';
+    carry.href = '/?carry=' + act + '&lang=' + l + '#daily';
     render();
   });
 })();

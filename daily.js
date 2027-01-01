@@ -11,8 +11,9 @@
   var ACTS = ['say', 'deed', 'attend'];
   var KEY = 'openlove-log';
   var CARRY_KEY = 'openlove-carry';
-  var CARRIED = { 'ask-first': 'deed', told: 'deed', unsure: 'deed', room: 'deed', uneasy: 'deed' }; // the act each carried act belongs to
-  var LESSON_ACTS = ['ask-first']; // the only acts a link may hand over
+  // The act each carried act belongs to, and is shown under.
+  var CARRIED = { 'ask-first': 'deed', 'their-way': 'deed', 'hear-today': 'attend', told: 'deed', unsure: 'deed', room: 'deed', uneasy: 'deed' };
+  var LESSON_ACTS = { 'ask-first': '/fish-test', 'their-way': '/family', 'hear-today': '/partner' }; // the only acts a link may hand over, and their lessons
   var WORDS = 200; // as maxlength in the page
   var UI = {
     en: { locale: 'en',
@@ -23,7 +24,11 @@
       unsaved: 'Your browser did not save this. Allow site storage to keep your record.',
       questions: ['What would make this week easier for you?', 'What have I done lately that really helped you?', 'What would you like me to do less of?', 'What are you looking forward to?', 'What do you wish I would ask you about?'],
       quote: function (s) { return '“' + s + '”'; },
+      lessons: { '/fish-test': 'From the Fish Test', '/family': 'From the family lesson', '/partner': 'From the partner lesson' },
       acts: {
+        'ask-first': 'Ask one person you love, “What would make today easier for you?” Then do one small thing from the answer.',
+        'their-way': 'Before you help someone in your family today, ask, “Would you like help, or would you rather do it your own way?” Then keep to their answer.',
+        'hear-today': 'Ask your partner, “What was today like for you?” Listen to the end, then say back what you heard. Give advice only if they ask for it.',
         told: 'Do one small thing from what they told you.',
         unsure: 'Do not ask again yet. Notice what lightens their day, and do one small part of it.',
         room: 'Give them the room they want. Do one thing less, and do not ask why.',
@@ -36,7 +41,11 @@
       unsaved: '瀏覽器未能儲存。請允許網站儲存資料，以保留記錄。',
       questions: ['這個星期，怎樣可以令你輕鬆一點？', '我最近做過甚麼，真正幫到你？', '有甚麼事，你希望我少做一點？', '你近來期待甚麼？', '有甚麼事，你希望我會問起？'],
       quote: function (s) { return '「' + s + '」'; },
+      lessons: { '/fish-test': '來自「魚之樂試金石」', '/family': '來自家人一課', '/partner': '來自伴侶一課' },
       acts: {
+        'ask-first': '問一位你所愛的人：「今日怎樣可以令你輕鬆一點？」然後從答案中選一件小事去做。',
+        'their-way': '今日幫家人之前，先問一句：「你想我幫忙，還是想照自己的方法做？」然後依對方的答案去做。',
+        'hear-today': '問伴侶：「你今日過得怎樣？」聽到最後，再用自己的話說一遍你聽到甚麼。對方沒有問，就不給意見。',
         told: '從對方說過的話中，選一件小事去做。',
         unsure: '暫時不要再問。留意甚麼令對方輕鬆，做其中一小部分。',
         room: '給對方想要的空間。少做一件事，也不問原因。',
@@ -82,6 +91,7 @@
     }
     return now.id || now.next ? now : null;
   }
+  function boxOf(id) { return document.querySelector('[data-act="' + CARRIED[id] + '"]'); }
   function words(act) { return act.id === 'told' && typeof act.text === 'string' ? act.text.replace(/\s+/g, ' ').trim().slice(0, WORDS) : ''; }
   function saveCarry(c) {
     if (c && !c.id && !c.next) c = null;
@@ -120,10 +130,13 @@
     shownAct = carry && carry.id ? carry.id + (carry.text || '') : '';
     $('carried').hidden = !shownAct;
     if (shownAct) {
-      var fromLesson = LESSON_ACTS.indexOf(carry.id) >= 0;
-      $('lessonAct').hidden = $('fromLesson').hidden = !fromLesson;
-      $('answerAct').hidden = fromLesson;
-      $('answerAct').textContent = fromLesson ? '' : ui.acts[carry.id];
+      var lesson = LESSON_ACTS.hasOwnProperty(carry.id) ? LESSON_ACTS[carry.id] : '';
+      var place = boxOf(carry.id).closest('li');
+      if ($('carried').parentNode !== place) place.appendChild($('carried'));
+      $('carriedAct').textContent = ui.acts[carry.id];
+      $('fromLesson').hidden = !lesson;
+      $('fromLesson').textContent = lesson && ui.lessons[lesson];
+      if (lesson) $('fromLesson').href = lesson;
       showWords($('carriedWords'), carry.text);
     }
     renderAsk(ui, carry && carry.next);
@@ -207,17 +220,17 @@
     });
   });
   $('dropCarried').addEventListener('click', function () {
-    var c = readCarry();
+    var c = readCarry(), box = $('carried').closest('li').querySelector('[data-act]');
     saveCarry(c && c.next ? { next: c.next } : null);
     render();
-    boxes[1].focus();
+    box.focus();
   });
   window.addEventListener('storage', render);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && dayKey(dateBack(0)) !== shownDay) render(); });
 
   var here = new URL(location.href), handed = here.searchParams.get('carry');
   if (handed !== null) {
-    if (LESSON_ACTS.indexOf(handed) >= 0) {
+    if (LESSON_ACTS.hasOwnProperty(handed)) {
       var kept = readCarry();
       saveCarry(kept && kept.next ? { id: handed, next: kept.next } : { id: handed });
     }
