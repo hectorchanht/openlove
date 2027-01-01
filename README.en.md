@@ -6,6 +6,6 @@ Love is the highest level of everything.
 
 Live: https://openlove.dawnstudio.app/
 
-Status: Daily loop and lesson one, the Fish Test, are live (2027-01-01). Next: ask the beloved.
+Status: The daily loop, lesson one and the weekly question are live (2027-01-01). Next: lessons on family and partner.
 
 Source: founding idea file in Dawn's records (2026-11-21).

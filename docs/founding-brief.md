@@ -26,7 +26,7 @@ A feeling comes and goes. A process still runs on a bad day. OpenLove turns love
 3. **Do** it today.
 4. **Check** with the beloved, then change the next act.
 
-The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. Step 4 is still missing, so the page cannot yet tell love from a busy habit. The next roadmap item closes that gap.
+The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. The weekly question is step 4: ask one person you love, note how they answered, and the answer sets next week's act. An answer given to please, or in fear, is not counted as a yes; it sets an act that takes pressure away.
 
 "Automatic" means that reminders and preparation run by themselves. The act itself is always done by a person.
 
@@ -69,7 +69,7 @@ Each item ships alone.
 2. Daily loop. Done 2026-12-31.
 3. This brief. Done 2026-12-31.
 4. [The Fish Test, lesson one](https://openlove.dawnstudio.app/fish-test): six everyday claims of love, judged before the reveal, and one act for the daily loop. Done 2027-01-01.
-5. **Ask the beloved.** Once a week, one question for a person you love; the answer shapes next week's acts. Done when the question, the answer and the changed act work on the device.
+5. [Ask the beloved](https://openlove.dawnstudio.app/#ask): once a week, one question for a person you love; the answer stays on the device and sets next week's act. Done 2027-01-01.
 6. **Family and partner.** Two lessons, with acts for the loop.
 7. **Friends and strangers.** Two lessons, with acts for the loop.
 8. **Oneself and enemies.** Two lessons, with acts for the loop and the safety limits above.
@@ -83,13 +83,15 @@ Each item ships alone.
 - The "I love fish" story is also told in Jewish teaching as "fish love", often by Rabbi Abraham Twerski ([Jerusalem Post](https://jpost.com/israel-news/rabbi-twerski-fish-love-isnt-true-love-657425)). OpenLove did not invent it. Its first source is not confirmed.
 - Erich Fromm, *The Art of Loving* (1956). Love is an art to be practised, made of care, responsibility, respect and knowledge. Read through secondary sources; check the book before quoting it in a lesson.
 - John Gottman, [turning toward bids](https://www.gottman.com/blog/turn-toward-instead-of-away/). Newlyweds still married six years later had answered small bids for attention 86% of the time in the lab; those who divorced, 33%. This is the institute's own figure, and it shows a link, not a cause.
+- Harry Reis and Margaret Clark, [Responsiveness](https://anthonyongphd.wordpress.com/wp-content/uploads/2018/01/reis-clark-2013.pdf) (2013). Perceived partner responsiveness has three elements: feeling understood, validated and cared for. It is the receiver's feeling, so the weekly question records the beloved's answer, not the asker's opinion of their own care.
+- Karen Huang and others, [It doesn't hurt to ask](https://www.hks.harvard.edu/centers/cpl/publications/it-doesnt-hurt-ask-question-asking-increases-liking) (2017). People told to ask more questions were seen as more responsive. Read in abstract only; the studies were of conversations such as speed dates, not of long relationships.
 - *Visuddhimagga* IX, [The Divine Abidings](https://edhamma.github.io/vism/sphinx/build/html/ch-09.html). Loving-kindness moves from oneself to a dear friend, a neutral person, then a hostile one. We also put the hostile person last, but start with family, because they can answer.
 
 ## 中文摘要
 
 **試金石。** 有人說「我愛魚」，所愛其實是吃魚。由魚那邊看，這種「愛」是死亡。愛須由被愛者那邊驗證：對方有沒有因為這份愛，活得更好、更快樂、更自由？
 
-**流程。** 留意對方所需，預備一件小事，今日去做，再問對方，然後調整。自動的是提醒與預備，行動始終由人去做。
+**流程。** 留意對方所需，預備一件小事，今日去做，每週再問對方一次，由答案定出下週的行動。為討好或因恐懼而說的「好」，不算數。自動的是提醒與預備，行動始終由人去做。
 
 **課程。** 先學魚之樂試金石，然後是家人與伴侶、朋友與陌生人、自己與敵人。每課都以一件可放入每日流程的小事作結。
 

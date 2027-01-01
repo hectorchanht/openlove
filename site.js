@@ -3,7 +3,10 @@ window.OpenLove = (function () {
   'use strict';
 
   function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-  function write(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
+  // null removes the key, so a removed answer leaves nothing behind, even when storage is full.
+  function write(key, value) {
+    try { if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); return true; } catch (e) { return false; }
+  }
 
   // render('en' | 'zh') runs now and after each switch. The page shows its language in <html lang> and every [data-en] element.
   function language(render) {

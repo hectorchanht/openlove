@@ -1,34 +1,54 @@
-// OpenLove: the daily loop (three acts a day, the run of days, the record on this device) and the act carried from a lesson.
+// OpenLove: the daily loop (three acts a day, the run of days, the record on this device), the act carried from a lesson,
+// and the weekly question whose answer sets the next week's act.
 // Record: localStorage `openlove-log` = { "2026-12-31": ["say", "deed"] }. It never leaves the device or enters the URL.
-// Carried act: localStorage `openlove-carry` = { "id": "ask-first", "done": "2026-12-31" }. A lesson hands it over as ?carry=ask-first.
-// It stays under its act until that act is ticked, and is gone the day after.
+// Carried act: localStorage `openlove-carry` = { "id": "ask-first", "done": "2026-12-31", "next": { "id": "told", "week": "2026-12-28", "text": "…" } }.
+// A lesson hands its act over as ?carry=ask-first. It stays under its act until that act is ticked, and is gone the day after.
+// `next` is the answer given in the week of that Monday. From the following Monday it is the carried act, with its words in `text`.
+// The words are about another person: they never leave the device or enter the URL, and are erased with the act.
 (function () {
   'use strict';
 
   var ACTS = ['say', 'deed', 'attend'];
   var KEY = 'openlove-log';
   var CARRY_KEY = 'openlove-carry';
-  var CARRIED = { 'ask-first': 'deed' }; // the act each carried act belongs to
+  var CARRIED = { 'ask-first': 'deed', told: 'deed', unsure: 'deed', room: 'deed', uneasy: 'deed' }; // the act each carried act belongs to
+  var LESSON_ACTS = ['ask-first']; // the only acts a link may hand over
+  var WORDS = 200; // as maxlength in the page
   var UI = {
     en: { locale: 'en',
       today: ['Three small acts. Start with any one.', '1 of 3 today.', '2 of 3 today.', 'Complete for today. Love ran today, whatever the mood.'],
       day: function (name, n) { return name + ': ' + n + ' of 3'; },
       run: function (n) { return n + (n === 1 ? ' day' : ' days') + ' in a row'; },
       total: function (n) { return n + (n === 1 ? ' complete day' : ' complete days') + ' in all'; },
-      unsaved: 'Your browser did not save this. Allow site storage to keep your record.' },
+      unsaved: 'Your browser did not save this. Allow site storage to keep your record.',
+      questions: ['What would make this week easier for you?', 'What have I done lately that really helped you?', 'What would you like me to do less of?', 'What are you looking forward to?', 'What do you wish I would ask you about?'],
+      quote: function (s) { return '“' + s + '”'; },
+      acts: {
+        told: 'Do one small thing from what they told you.',
+        unsure: 'Do not ask again yet. Notice what lightens their day, and do one small part of it.',
+        room: 'Give them the room they want. Do one thing less, and do not ask why.',
+        uneasy: 'Do not count that yes. Ask nothing of them today. Let them know that “no” is always fine, and keep to it.' } },
     zh: { locale: 'zh-HK',
       today: ['三件小事，由任何一件開始。', '今日完成 1/3。', '今日完成 2/3。', '今日圓滿。無論心情如何，愛今日已經運行。'],
       day: function (name, n) { return name + '：3 件完成 ' + n + ' 件'; },
       run: function (n) { return '連續 ' + n + ' 日'; },
       total: function (n) { return '累計圓滿 ' + n + ' 日'; },
-      unsaved: '瀏覽器未能儲存。請允許網站儲存資料，以保留記錄。' }
+      unsaved: '瀏覽器未能儲存。請允許網站儲存資料，以保留記錄。',
+      questions: ['這個星期，怎樣可以令你輕鬆一點？', '我最近做過甚麼，真正幫到你？', '有甚麼事，你希望我少做一點？', '你近來期待甚麼？', '有甚麼事，你希望我會問起？'],
+      quote: function (s) { return '「' + s + '」'; },
+      acts: {
+        told: '從對方說過的話中，選一件小事去做。',
+        unsure: '暫時不要再問。留意甚麼令對方輕鬆，做其中一小部分。',
+        room: '給對方想要的空間。少做一件事，也不問原因。',
+        uneasy: '那一句「好」不算數。今日不向對方要求甚麼。讓對方知道，說「不」永遠可以，並且說到做到。' } }
   };
 
   var $ = function (id) { return document.getElementById(id); };
   var boxes = document.querySelectorAll('[data-act]');
   var unsaved = null; // the record of this visit, used only while storage refuses writes
   var read = OpenLove.read, write = OpenLove.write;
-  var lang, shownDay, unsavedCarry;
+  var kinds = document.querySelectorAll('[data-answer]');
+  var lang, shownDay, shownAct, unsavedCarry, changing;
 
   // Damaged entries are dropped, so one bad value never hides the good days.
   function readLog() {
@@ -43,17 +63,40 @@
     return log;
   }
 
+  // What is carried now: an answer from an earlier week has become the act, and an act done before today is gone.
   function readCarry() {
-    if (unsavedCarry !== undefined) return unsavedCarry;
-    var c;
-    try { c = JSON.parse(read(CARRY_KEY)); } catch (e) { c = null; }
-    return c && CARRIED.hasOwnProperty(c.id) ? c : null;
+    var c = unsavedCarry, now = {};
+    if (c === undefined) try { c = JSON.parse(read(CARRY_KEY)); } catch (e) { c = null; }
+    if (!c || typeof c !== 'object') return null;
+    var next = c.next;
+    if (!next || !UI.en.acts.hasOwnProperty(next.id) || !/^\d{4}-\d\d-\d\d$/.test(next.week)) next = null;
+    if (next && next.week < dayKey(monday())) { c = { id: next.id, text: next.text }; next = null; }
+    if (CARRIED.hasOwnProperty(c.id) && (!c.done || c.done === dayKey(dateBack(0)))) {
+      now.id = c.id;
+      if (c.done) now.done = c.done;
+      if (words(c)) now.text = words(c);
+    }
+    if (next) {
+      now.next = { id: next.id, week: next.week };
+      if (words(next)) now.next.text = words(next);
+    }
+    return now.id || now.next ? now : null;
   }
-  function saveCarry(c) { unsavedCarry = write(CARRY_KEY, JSON.stringify(c)) ? undefined : c; }
+  function words(act) { return act.id === 'told' && typeof act.text === 'string' ? act.text.replace(/\s+/g, ' ').trim().slice(0, WORDS) : ''; }
+  function saveCarry(c) {
+    if (c && !c.id && !c.next) c = null;
+    unsavedCarry = write(CARRY_KEY, c && JSON.stringify(c)) ? undefined : c;
+  }
+  function saveNext(next) {
+    var c = readCarry() || {};
+    if (next) c.next = next; else delete c.next;
+    saveCarry(c);
+  }
 
   // Local calendar days. Noon keeps "one day back" right across a clock change.
   function dateBack(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; }
   function dayKey(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function monday() { return dateBack((new Date().getDay() + 6) % 7); }
   function done(log, day) { return (log[day] || []).length; }
 
   // Today only adds to the run; until it is complete the run still stands on yesterday.
@@ -71,7 +114,19 @@
     $('deedLink').href = 'https://opendo.dawnstudio.app/?deed=share&lang=' + lang + '#today';
 
     var carry = readCarry();
-    $('carried').hidden = !carry || (!!carry.done && carry.done !== shownDay);
+    // Write back what has changed by itself, so finished words do not stay on the device.
+    var stored = read(CARRY_KEY);
+    if (unsavedCarry === undefined && stored !== null && stored !== JSON.stringify(carry)) saveCarry(carry);
+    shownAct = carry && carry.id ? carry.id + (carry.text || '') : '';
+    $('carried').hidden = !shownAct;
+    if (shownAct) {
+      var fromLesson = LESSON_ACTS.indexOf(carry.id) >= 0;
+      $('lessonAct').hidden = $('fromLesson').hidden = !fromLesson;
+      $('answerAct').hidden = fromLesson;
+      $('answerAct').textContent = fromLesson ? '' : ui.acts[carry.id];
+      showWords($('carriedWords'), carry.text);
+    }
+    renderAsk(ui, carry && carry.next);
 
     boxes.forEach(function (box) { box.checked = today.indexOf(box.dataset.act) >= 0; });
     var message = ui.today[today.length] + (unsaved || unsavedCarry ? ' ' + ui.unsaved : '');
@@ -90,6 +145,51 @@
     $('allDays').textContent = total ? ui.total(total) : '';
   }
 
+  function showWords(el, text) { el.hidden = !text; el.textContent = text ? UI[lang].quote(text) : ''; }
+
+  function renderAsk(ui, next) {
+    var m = monday(), week = (Date.UTC(m.getFullYear(), m.getMonth(), m.getDate()) / 864e5 - 4) / 7; // day 4 of 1970 was a Monday
+    $('question').textContent = ui.quote(ui.questions[week % ui.questions.length]);
+    if (!next) changing = false;
+    $('answer').hidden = !!next && !changing;
+    $('answered').hidden = !next || changing;
+    if (next) {
+      $('nextAct').textContent = ui.acts[next.id];
+      showWords($('nextWords'), next.text);
+    }
+    $('askUnsaved').textContent = unsavedCarry ? ui.unsaved : '';
+    renderForm();
+  }
+  function picked() { return document.querySelector('[data-answer]:checked'); }
+  function renderForm() {
+    var kind = picked();
+    $('told').hidden = !kind || kind.dataset.answer !== 'told';
+    $('saveAnswer').disabled = !kind; // off in the HTML too, so a tap before this script arrives is not lost in silence
+  }
+  function fillForm(next) {
+    kinds.forEach(function (k) { k.checked = !!next && k.dataset.answer === next.id; });
+    $('words').value = next && next.text || '';
+  }
+
+  kinds.forEach(function (k) { k.addEventListener('change', renderForm); });
+  $('saveAnswer').addEventListener('click', function () {
+    var next = { id: picked().dataset.answer, week: dayKey(monday()), text: $('words').value };
+    next.text = words(next); // only for an answer that has words
+    saveNext(next);
+    changing = false;
+    fillForm(null);
+    render();
+    $('answered').focus();
+  });
+  $('changeAnswer').addEventListener('click', function () {
+    var c = readCarry();
+    changing = true;
+    fillForm(c && c.next);
+    render();
+    (picked() || kinds[0]).focus();
+  });
+  $('dropAnswer').addEventListener('click', function () { saveNext(null); fillForm(null); render(); kinds[0].focus(); });
+
   boxes.forEach(function (box) {
     // Read again before writing: another tab may have ticked, or midnight may have passed since the last render.
     box.addEventListener('change', function () {
@@ -98,17 +198,29 @@
       if (acts.length) log[day] = acts; else delete log[day];
       unsaved = write(KEY, JSON.stringify(log)) ? null : log;
       var carry = readCarry();
-      if (carry && CARRIED[carry.id] === act && (!carry.done || carry.done === day)) saveCarry(on ? { id: carry.id, done: day } : { id: carry.id });
+      // An act that arrived at midnight and has not been on screen yet is not done by this tick.
+      if (carry && CARRIED[carry.id] === act && carry.id + (carry.text || '') === shownAct) {
+        if (on) carry.done = day; else delete carry.done;
+        saveCarry(carry);
+      }
       render();
     });
   });
-  $('dropCarried').addEventListener('click', function () { saveCarry(null); render(); boxes[1].focus(); });
+  $('dropCarried').addEventListener('click', function () {
+    var c = readCarry();
+    saveCarry(c && c.next ? { next: c.next } : null);
+    render();
+    boxes[1].focus();
+  });
   window.addEventListener('storage', render);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && dayKey(dateBack(0)) !== shownDay) render(); });
 
   var here = new URL(location.href), handed = here.searchParams.get('carry');
   if (handed !== null) {
-    if (CARRIED.hasOwnProperty(handed)) saveCarry({ id: handed });
+    if (LESSON_ACTS.indexOf(handed) >= 0) {
+      var kept = readCarry();
+      saveCarry(kept && kept.next ? { id: handed, next: kept.next } : { id: handed });
+    }
     here.searchParams.delete('carry'); // once only: a reload must not bring back a finished or removed act
     history.replaceState(history.state, '', here);
   }

@@ -58,6 +58,14 @@ async function visit(t, path = '/', { log, store = {}, init, now = NOW } = {}) {
     total: () => page.locator('#allDays').innerText(),
     carried: () => page.locator('#carried').isVisible(),
     judge: (id, answer) => page.click(`#${id} [data-judge="${answer}"]`),
+    /** Notes how the beloved answered; `save: false` stops before the button. */
+    answer: async (kind, words, save = true) => {
+      await page.click(`label:has([data-answer="${kind}"])`);
+      if (words) await page.fill('#words', words);
+      if (save) await page.click('#saveAnswer');
+    },
+    opened: async (day) => { await page.clock.setFixedTime(new Date(day + 'T09:00:00')); await page.reload(); },
+    carry: () => page.evaluate(() => JSON.parse(localStorage.getItem('openlove-carry'))),
     saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('openlove-log') || '{}')),
   });
 }
@@ -193,10 +201,10 @@ test('繁中 translates the whole page, is in the URL, and is remembered', async
 test('the roadmap shows real next steps in both languages and links the founding brief', async (t) => {
   const page = await visit(t);
   const steps = () => page.locator('h2:has-text("ROADMAP") + ol, h2:has-text("路線圖") + ol').innerText();
-  assert.match(await steps(), /The Fish Test.*\(done 2027-01-01\)\n.*Ask the beloved.*\(next\)/s);
+  assert.match(await steps(), /Ask the beloved.*\(done 2027-01-01\)\n.*family and partner.*\(next\)/s);
   assert.equal(await page.getAttribute('#briefLink', 'href'), 'https://github.com/hectorchanht/openlove/blob/main/docs/founding-brief.md');
   await page.click('#langBtn');
-  assert.match(await steps(), /問被愛者.*（下一步）/);
+  assert.match(await steps(), /家人與伴侶.*（下一步）/);
 });
 
 const CASES = ['fish', 'desire', 'company', 'control', 'seabird', 'packing'];
@@ -205,9 +213,15 @@ test('320 px: nothing overflows sideways and every control is a 44 px target, on
   for (const path of ['/', '/fish-test']) for (const lang of ['en', 'zh']) {
     const page = await visit(t, `${path}?lang=${lang}`, { store: { 'openlove-carry': '{"id":"ask-first"}' } });
     if (path !== '/') for (const c of CASES) await page.judge(c, 'no');
+    else await page.answer('told', 'x'.repeat(200), false);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 320, path + lang);
-    const small = await page.$$eval('main label, main a, main button, header button', (els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent));
-    assert.deepEqual(small, [], path + lang);
+    const small = () => page.$$eval('main label, main a, main button, header button', (els) => els.filter((e) => e.checkVisibility() && e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent));
+    assert.deepEqual(await small(), [], path + lang);
+    if (path !== '/') continue;
+    await page.click('#saveAnswer');
+    assert.equal(await page.locator('#nextWords').isVisible(), true);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 320, 'one long word wraps');
+    assert.deepEqual(await small(), [], 'after the answer, ' + lang);
   }
 });
 
@@ -302,6 +316,135 @@ test('the handover survives blocked storage, and ignores an unknown or damaged a
     assert.equal(await page.carried(), false, bad);
     assert.deepEqual(page.errors, []);
   }
+});
+
+// 2026-12-31 is a Thursday: its week runs from Monday 2026-12-28 to Sunday 2027-01-03.
+test('weekly question: the answer becomes the act on Monday, in both languages, and its words go once it is done', async (t) => {
+  for (const [lang, act] of [['en', /one small thing from what they told you/], ['zh', /從對方說過的話中/]]) {
+    const page = await visit(t, `/?lang=${lang}`);
+    const asked = await page.locator('#question').innerText();
+    await page.answer('told', 'Call before\n coming home <b>');
+    assert.match(await page.locator('#answered').innerText(), act);
+    assert.equal(await page.locator('#nextWords').innerText(), lang === 'zh' ? '「Call before coming home <b>」' : '“Call before coming home <b>”');
+    assert.deepEqual(await page.carry(), { next: { id: 'told', week: '2026-12-28', text: 'Call before coming home <b>' } });
+    assert.equal(page.url(), `${base}/?lang=${lang}`, 'the answer never enters the URL');
+    await page.opened('2027-01-03');
+    assert.equal(await page.carried(), false, 'Sunday is still this week');
+    assert.equal(await page.locator('#question').innerText(), asked);
+    assert.equal(await page.locator('#answer').isVisible(), false, 'one answer a week');
+    await page.opened('2027-01-04');
+    assert.match(await page.locator('li:has([data-act="deed"]) #carried').innerText(), act);
+    assert.match(await page.locator('#carriedWords').innerText(), /Call before coming home/);
+    assert.equal(await page.locator('#fromLesson').isVisible(), false);
+    assert.notEqual(await page.locator('#question').innerText(), asked, 'a new week, a new question');
+    assert.equal(await page.locator('#answer').isVisible(), true);
+    assert.equal(await page.inputValue('#words'), '');
+    await page.act('deed');
+    assert.equal(await page.carried(), true);
+    await page.opened('2027-01-05');
+    assert.equal(await page.carried(), false);
+    assert.equal(await page.carry(), null, 'nothing about the other person is left');
+    assert.deepEqual(page.errors, []);
+  }
+});
+
+test('weekly question: each kind of answer sets its own act, and only real words are kept', async (t) => {
+  const acts = new Set();
+  for (const kind of ['told', 'unsure', 'room', 'uneasy']) {
+    const page = await visit(t);
+    assert.equal(await page.locator('#saveAnswer').isDisabled(), true);
+    await page.answer('told', 'typed first', false);
+    await page.answer(kind);
+    assert.equal((await page.carry()).next.text, kind === 'told' ? 'typed first' : undefined, kind);
+    const act = await page.locator('#nextAct').innerText();
+    await page.opened('2027-01-04');
+    assert.equal(await page.locator('#answerAct').innerText(), act);
+    acts.add(act);
+    if (kind === 'uneasy') assert.match(act, /Do not count that yes/);
+  }
+  assert.equal(acts.size, 4);
+});
+
+test('weekly question: the answer can be changed or removed, and removal leaves nothing on the device', async (t) => {
+  const page = await visit(t);
+  await page.answer('told', 'less noise');
+  await page.click('#changeAnswer');
+  assert.equal(await page.inputValue('#words'), 'less noise');
+  await page.fill('#words', 'a quiet hour');
+  await page.click('#saveAnswer');
+  assert.equal((await page.carry()).next.text, 'a quiet hour');
+  await page.click('#dropAnswer');
+  assert.equal(await page.evaluate(() => localStorage.getItem('openlove-carry')), null);
+  assert.equal(await page.inputValue('#words'), '');
+  await page.opened('2027-01-04');
+  assert.equal(await page.carried(), false);
+  await page.answer('told', 'again');
+  await page.opened('2027-01-11');
+  await page.click('#dropCarried');
+  assert.equal(await page.evaluate(() => localStorage.getItem('openlove-carry')), null, 'removing the act removes its words');
+});
+
+test('weekly question: this week’s act and next week’s answer do not disturb each other', async (t) => {
+  const page = await visit(t, '/?carry=ask-first');
+  await page.answer('room');
+  assert.match(await page.locator('#carried').innerText(), /What would make today easier/);
+  await page.act('deed');
+  assert.deepEqual(await page.carry(), { id: 'ask-first', done: '2026-12-31', next: { id: 'room', week: '2026-12-28' } });
+  await page.click('#dropCarried');
+  assert.deepEqual(await page.carry(), { next: { id: 'room', week: '2026-12-28' } });
+  await page.goto(base + '/?carry=ask-first');
+  await page.waitForSelector('#carried:not([hidden])');
+  await page.click('#dropAnswer');
+  assert.deepEqual(await page.carry(), { id: 'ask-first' });
+  await page.goto(base + '/?carry=told');
+  assert.deepEqual(await page.carry(), { id: 'ask-first' }, 'a link cannot hand over an answer');
+});
+
+test('weekly question: a page left open into Monday does not finish an act nobody has seen', async (t) => {
+  const page = await visit(t);
+  await page.answer('unsure');
+  await page.clock.setFixedTime(new Date('2027-01-04T00:05:00'));
+  await page.act('deed');
+  assert.equal(await page.carried(), true);
+  assert.equal((await page.carry()).done, undefined);
+});
+
+test('weekly question: blocked or full storage is said, and the answer can still be used and removed', async (t) => {
+  const blocked = await visit(t, '/', { init: () => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+  } });
+  await blocked.answer('told', 'rest');
+  assert.match(await blocked.locator('#nextWords').innerText(), /rest/);
+  assert.match(await blocked.locator('#askUnsaved').innerText(), /did not save/);
+  await blocked.click('#dropAnswer');
+  assert.equal(await blocked.locator('#answer').isVisible(), true);
+  assert.equal(await blocked.locator('#askUnsaved').innerText(), '');
+  assert.deepEqual(blocked.errors, []);
+});
+
+test('weekly question: removal works while storage is full, and a damaged answer is dropped', async (t) => {
+  const page = await visit(t, '/', { store: { 'openlove-carry': '{"next":{"id":"told","week":"2026-12-28","text":"old"}}' } });
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+  await page.click('#dropAnswer');
+  assert.equal(await page.evaluate(() => localStorage.getItem('openlove-carry')), null);
+  for (const next of ['7', '{"id":"told"}', '{"id":"constructor","week":"2026-12-28"}', '{"id":"told","week":"2026-12-28","text":{"a":1}}']) {
+    const bad = await visit(t, '/', { store: { 'openlove-carry': `{"next":${next}}` } });
+    assert.equal(await bad.locator('#nextWords').isVisible(), false, next);
+    assert.deepEqual(bad.errors, []);
+  }
+});
+
+test('weekly question: nothing the visitor types is sent anywhere', async (t) => {
+  const page = await visit(t);
+  const sent = [];
+  page.on('request', (r) => sent.push(r.url() + (r.postData() || '')));
+  await page.answer('told', 'SECRETWORDS', false);
+  await page.focus('[data-answer="told"]');
+  await page.keyboard.press('Enter');
+  await page.click('#saveAnswer');
+  await page.reload();
+  assert.ok(sent.length > 0);
+  assert.deepEqual(sent.filter((u) => /SECRETWORDS|answer=/.test(u)), []);
 });
 
 test('without JavaScript the whole lesson can still be read', async (t) => {
