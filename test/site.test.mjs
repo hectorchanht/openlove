@@ -187,6 +187,15 @@ test('繁中 translates the whole page, is in the URL, and is remembered', async
   assert.equal(await (await visit(t, '/?lang=zh')).getAttribute('html', 'lang'), 'zh-Hant-HK', 'a shared link opens in its language');
 });
 
+test('the roadmap shows real next steps in both languages and links the founding brief', async (t) => {
+  const page = await visit(t);
+  const steps = () => page.locator('h2:has-text("ROADMAP") + ol, h2:has-text("路線圖") + ol').innerText();
+  assert.match(await steps(), /The Fish Test.*\(next\)/);
+  assert.equal(await page.getAttribute('#briefLink', 'href'), 'https://github.com/hectorchanht/openlove/blob/main/docs/founding-brief.md');
+  await page.click('#langBtn');
+  assert.match(await steps(), /魚之樂試金石.*（下一步）/);
+});
+
 test('320 px: nothing overflows sideways and every control is a 44 px target', async (t) => {
   for (const lang of ['en', 'zh']) {
     const page = await visit(t, `/?lang=${lang}`);

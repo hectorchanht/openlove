@@ -34,3 +34,17 @@ test('the deploy stages every same-site file the page references', () => {
   assert.ok(staged.includes('index.html'))
   assert.deepEqual([...new Set(refs)].filter((r) => !staged.includes(r)), [])
 })
+test('the roadmap lists finished steps, one next step, then planned steps, as the founding brief does', () => {
+  const items = [...HTML.match(/ROADMAP<\/h2>\s*<ol>([\s\S]*?)<\/ol>/)[1].matchAll(/data-en="([^"]+)" data-zh="([^"]+)"/g)]
+  const kind = (en) => /\(done \d{4}-\d\d-\d\d\)$/.test(en) ? 'done' : /\(next\)$/.test(en) ? 'next' : 'planned'
+  const kinds = items.map(([, en]) => kind(en))
+  assert.match(kinds.join(' '), /^(done )+next( planned)+$/)
+  items.forEach(([, en, zh], i) => assert.equal(/完成）$/.test(zh) ? 'done' : /（下一步）$/.test(zh) ? 'next' : 'planned', kinds[i], en))
+  const brief = read('docs/founding-brief.md').match(/## Roadmap\n([\s\S]*?)\n## /)[1].match(/^\d+\. .*$/gm)
+  assert.deepEqual(brief.map((l) => /Done \d{4}/.test(l)), kinds.map((k) => k === 'done'))
+})
+test('Chinese copy keeps one register: written Chinese, no Cantonese words', () => {
+  for (const file of ['index.html', 'daily.js', '404.html', 'README.md', 'docs/founding-brief.md']) {
+    assert.deepEqual(read(file).match(/[嘅唔咗喺啲嘢冇乜佢嗰睇俾嚟]|(?<!關)係|呢個|呢種|點樣/g), null, file)
+  }
+})
