@@ -41,14 +41,16 @@ OpenLove.account = (function () {
   var $ = function (id) { return document.getElementById(id); };
   var record = OpenLove.record;
   var lang = 'en', mailedTo = '', note = '', asking = false;
+  var token = ''; // from an opened sign-in link, until the visitor decides
 
   function render(to) {
     lang = to || lang;
     var ui = UI[lang], me = record.signedIn();
     if (me) mailedTo = ''; else asking = false;
-    $('account').hidden = !me && !record.isReady() && !note;
-    $('linkForm').hidden = !!me || !!mailedTo;
-    $('codeForm').hidden = !!me || !mailedTo;
+    $('account').hidden = !me && !record.isReady() && !note && !token;
+    $('linkOpened').hidden = !!me || !token;
+    $('linkForm').hidden = !!me || !!mailedTo || !!token;
+    $('codeForm').hidden = !!me || !mailedTo || !!token;
     $('signedIn').hidden = !me;
     $('accountActions').hidden = asking;
     $('eraseAsk').hidden = !asking;
@@ -88,26 +90,33 @@ OpenLove.account = (function () {
     event.preventDefault();
     submit($('codeBtn'), record.signIn(mailedTo, $('code').value.trim()), 'signedIn');
   });
+  $('linkOpened').addEventListener('submit', function (event) {
+    event.preventDefault();
+    // A link the account refused is spent. Without an answer it is kept for another try.
+    submit($('linkBtn2'), record.useLink(token).then(function () { token = ''; }, function (err) { if (typeof err === 'string') token = ''; throw err; }), 'signedIn');
+  });
+  $('linkNo').addEventListener('click', function () { token = note = ''; render(); $('account').focus({ preventScroll: true }); });
   $('otherEmail').addEventListener('click', function () { mailedTo = note = ''; render(); $('email').focus(); });
-  $('signOut').addEventListener('click', function () { submit(this, record.signOut(), 'signedOut'); });
+  $('signOut').addEventListener('click', function () { token = ''; submit(this, record.signOut(), 'signedOut'); });
   $('eraseBtn').addEventListener('click', function () { asking = true; note = ''; render(); $('eraseNo').focus(); });
   $('eraseNo').addEventListener('click', function () { asking = false; render(); $('eraseBtn').focus(); });
-  $('eraseYes').addEventListener('click', function () { submit(this, record.erase(), 'erased'); });
+  $('eraseYes').addEventListener('click', function () { token = ''; submit(this, record.erase(), 'erased'); });
 
   function quietly() { record.refresh().catch(function () {}); } // no answer: the page works from this device
   document.addEventListener('visibilitychange', function () { if (!document.hidden && record.signedIn()) quietly(); });
 
-  // The emailed link opens this page with a one-time token: out of the address bar first, then used.
-  var here = new URL(location.href), token = here.searchParams.get('token');
-  if (token === null) quietly();
-  else {
+  // The emailed link opens this page with a one-time token: out of the address bar first. It is used only after a press,
+  // because anyone can send their own link to someone else, and signing in moves this device's record to that account.
+  var here = new URL(location.href);
+  token = here.searchParams.get('token') || '';
+  if (here.searchParams.has('token')) {
     here.searchParams.delete('token');
     history.replaceState(history.state, '', here);
-    tell(record.useLink(token), 'signedIn').then(function () {
-      if (note !== 'signedIn') quietly();
-      $('account').scrollIntoView();
-      $('account').focus({ preventScroll: true });
-    });
   }
+  quietly();
+  if (token) window.addEventListener('load', function () {
+    $('account').scrollIntoView();
+    $('account').focus({ preventScroll: true });
+  });
   return { render: render };
 })();
