@@ -54,6 +54,14 @@ test('the deploy stages every same-site file a page references', () => {
     assert.deepEqual([file, ...new Set(refs)].filter((r) => !staged.includes(r)), [])
   }
 })
+test('the site opens without a network: sw.js saves every staged page, script and style, and both pages register it', () => {
+  const staged = read('.github/workflows/deploy.yml').match(/&& cp (.+) _site\//)[1].split(' ')
+  const sw = read('sw.js'), saved = JSON.parse(sw.match(/DAWN_OFFLINE = (\[[\s\S]*?\]);/)[1])
+  assert.ok(staged.includes('sw.js'))
+  assert.ok(sw.includes("importScripts('https://dawnstudio.app/lib/dawn-offline/v1/dawn-offline-sw.js')"))
+  for (const f of staged) if (/\.(html|js|css)$/.test(f) && f !== 'sw.js' && f !== '404.html') assert.ok(saved.includes('/' + f.replace(/^index\.html$/, '').replace(/\.html$/, '')), `${f} is not saved`)
+  for (const [file, html] of Object.entries(PAGES)) assert.ok(html.includes('<script src="https://dawnstudio.app/lib/dawn-offline/v1/dawn-offline.js" defer></script>'), file)
+})
 test('the lesson reuses what the home page owns: theme, language carrier and the words of the carried act', () => {
   const theme = (h) => h.match(/<script data-dawn-theme[\s\S]*?<\/script>/)[0]
   const carrier = (h) => h.match(/<script src="https:\/\/dawnstudio\.app\/lib\/dawn-lang[^>]*>/)[0]
