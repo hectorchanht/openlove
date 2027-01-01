@@ -189,15 +189,47 @@ test('the weekly answer and the carried act stay on the device through sign-in, 
   assert.ok(!JSON.stringify(api.db.prepare('SELECT * FROM ticks').all()).includes('SECRET'));
 });
 
-test('the emailed link signs in once, and its token leaves the address bar', async (t) => {
+test('the emailed link signs in once, after a press, and its token leaves the address bar', async (t) => {
   const { device, askForCode } = await open(t);
   const { token } = await askForCode(await device(), 'a@example.com');
   for (const says of [/^You are signed in/, /expired or was used/]) {
     const opened = await device(`/?token=${token}`);
+    await opened.click('#linkBtn2');
     await opened.locator('#accountNote:not(:empty)').waitFor();
     assert.match(await note(opened), says);
     assert.equal(new URL(opened.url()).search, '');
+    assert.equal(await opened.locator('#linkOpened').isVisible(), false);
   }
+});
+
+// Anyone can send their own sign-in link to someone else. Opening it must not hand them the record.
+test('an opened link moves nothing until the visitor presses, and "Not now" keeps the record here', async (t) => {
+  const { api, device, askForCode, rows } = await open(t);
+  const { token } = await askForCode(await device(), 'stranger@example.com');
+  const log = { '2026-12-30': ALL }, page = await device(`/?token=${token}`, { log });
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(rows(), []);
+  assert.equal(api.db.prepare('SELECT count(*) AS n FROM sessions').get().n, 0);
+  assert.deepEqual(await page.saved(), log);
+  assert.equal(await page.locator('#linkForm').isVisible(), false, 'one choice at a time');
+  await page.click('#linkNo');
+  await page.locator('#linkForm').waitFor();
+  assert.equal(await page.locator('#linkOpened').isVisible(), false);
+  assert.deepEqual(await page.saved(), log);
+  assert.deepEqual(rows(), []);
+});
+
+test('a link for another account does not replace the one signed in here', async (t) => {
+  const { device, askForCode, signIn, rows } = await open(t);
+  const { token } = await askForCode(await device(), 'b@example.com');
+  const page = await device();
+  await page.act('say');
+  await signIn(page);
+  await page.goto(new URL(`/?token=${token}`, page.url()).href);
+  await page.waitForLoadState('networkidle');
+  assert.match(await page.locator('#signedInAs').innerText(), /a@example\.com/);
+  assert.equal(await page.locator('#linkOpened').isVisible(), false);
+  assert.deepEqual(rows(), [`a ${TODAY} say 1`]);
 });
 
 test('signed out: ticking sends nothing and works as before, and a wrong code says so', async (t) => {
