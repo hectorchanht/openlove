@@ -227,6 +227,16 @@ test('lesson: each explanation opens only after that claim is judged, and the ac
   assert.deepEqual(page.errors, []);
 });
 
+test('lesson on a slow line: an early tap is never lost, the answers wait for the script', async (t) => {
+  const context = await browser.newContext({ viewport: { width: 320, height: 640 } });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.route('**/fish-test.js', async (route) => { await new Promise((ok) => setTimeout(ok, 1500)); await route.continue(); });
+  await page.goto(base + '/fish-test', { waitUntil: 'commit' });
+  await page.click('#fish [data-judge="no"]');
+  assert.equal(await page.locator('#fish .why').isVisible(), true);
+});
+
 test('lesson: the first answer stands, no score is shown, and the language switch keeps every answer', async (t) => {
   const page = await visit(t, '/fish-test');
   const picked = () => page.$$eval('[aria-pressed="true"]', (els) => els.map((e) => e.dataset.judge));

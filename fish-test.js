@@ -22,6 +22,7 @@
   cases.forEach(function (c) {
     var buttons = c.querySelectorAll('[data-judge]');
     buttons.forEach(function (button) {
+      button.disabled = false; // off in the HTML, so a tap before this script arrives is not lost in silence
       button.addEventListener('click', function () {
         if (button.getAttribute('aria-disabled')) return; // the first answer stands
         buttons.forEach(function (b) {
