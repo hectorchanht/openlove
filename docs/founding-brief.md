@@ -26,7 +26,7 @@ A feeling comes and goes. A process still runs on a bad day. OpenLove turns love
 3. **Do** it today.
 4. **Check** with the beloved, then change the next act.
 
-The daily loop on the page covers steps 2 and 3. Steps 1 and 4 are missing, so the page cannot yet tell love from a busy habit. The next two roadmap items close that gap.
+The daily loop on the page covers steps 2 and 3. Lesson one adds a first step 1: ask what would help, then do one small thing from the answer. Step 4 is still missing, so the page cannot yet tell love from a busy habit. The next roadmap item closes that gap.
 
 "Automatic" means that reminders and preparation run by themselves. The act itself is always done by a person.
 
@@ -68,7 +68,7 @@ Each item ships alone.
 1. Daily Love Process: the three acts. Done 2026-11-25.
 2. Daily loop. Done 2026-12-31.
 3. This brief. Done 2026-12-31.
-4. **The Fish Test, lesson one.** Everyday "loves" are put through the test; the reader answers before the reveal. Done when a reader can finish it on a phone in both languages and carry one act into the daily loop.
+4. [The Fish Test, lesson one](https://openlove.dawnstudio.app/fish-test): six everyday claims of love, judged before the reveal, and one act for the daily loop. Done 2027-01-01.
 5. **Ask the beloved.** Once a week, one question for a person you love; the answer shapes next week's acts. Done when the question, the answer and the changed act work on the device.
 6. **Family and partner.** Two lessons, with acts for the loop.
 7. **Friends and strangers.** Two lessons, with acts for the loop.

@@ -7,7 +7,7 @@ import { after, before, describe, test } from 'node:test';
 import { chromium } from 'playwright-core';
 
 const root = new URL('../', import.meta.url);
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', xml: 'application/xml', png: 'image/png' };
+const TYPES = { css: 'text/css; charset=utf-8', html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', svg: 'image/svg+xml', xml: 'application/xml', png: 'image/png' };
 let base = process.env.BASE_URL?.replace(/\/$/, '');
 let server, browser;
 
@@ -16,7 +16,8 @@ before(async () => {
     const staged = (await readFile(new URL('.github/workflows/deploy.yml', root), 'utf8')).match(/&& cp (.+) _site\//)[1].split(' ');
     server = http.createServer(async (req, res) => {
       const { pathname } = new URL(req.url, 'http://x');
-      const file = pathname === '/' ? 'index.html' : pathname.slice(1);
+      const path = pathname === '/' ? 'index.html' : pathname.slice(1);
+      const file = staged.includes(path + '.html') ? path + '.html' : path; // as Cloudflare Pages serves it
       const found = staged.includes(file);
       const name = found ? file : '404.html';
       const body = staged.includes(name) ? await readFile(new URL(name, root)) : '';
@@ -55,6 +56,8 @@ async function visit(t, path = '/', { log, store = {}, init, now = NOW } = {}) {
     now: () => page.locator('#dailyNow').innerText(),
     run: () => page.locator('#runDays').innerText(),
     total: () => page.locator('#allDays').innerText(),
+    carried: () => page.locator('#carried').isVisible(),
+    judge: (id, answer) => page.click(`#${id} [data-judge="${answer}"]`),
     saved: () => page.evaluate(() => JSON.parse(localStorage.getItem('openlove-log') || '{}')),
   });
 }
@@ -190,19 +193,114 @@ test('繁中 translates the whole page, is in the URL, and is remembered', async
 test('the roadmap shows real next steps in both languages and links the founding brief', async (t) => {
   const page = await visit(t);
   const steps = () => page.locator('h2:has-text("ROADMAP") + ol, h2:has-text("路線圖") + ol').innerText();
-  assert.match(await steps(), /The Fish Test.*\(next\)/);
+  assert.match(await steps(), /The Fish Test.*\(done 2027-01-01\)\n.*Ask the beloved.*\(next\)/s);
   assert.equal(await page.getAttribute('#briefLink', 'href'), 'https://github.com/hectorchanht/openlove/blob/main/docs/founding-brief.md');
   await page.click('#langBtn');
-  assert.match(await steps(), /魚之樂試金石.*（下一步）/);
+  assert.match(await steps(), /問被愛者.*（下一步）/);
 });
 
-test('320 px: nothing overflows sideways and every control is a 44 px target', async (t) => {
-  for (const lang of ['en', 'zh']) {
-    const page = await visit(t, `/?lang=${lang}`);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 320, lang);
-    const small = await page.$$eval('main label, main a, header button', (els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent));
-    assert.deepEqual(small, [], lang);
+const CASES = ['fish', 'desire', 'company', 'control', 'seabird', 'packing'];
+
+test('320 px: nothing overflows sideways and every control is a 44 px target, on both pages', async (t) => {
+  for (const path of ['/', '/fish-test']) for (const lang of ['en', 'zh']) {
+    const page = await visit(t, `${path}?lang=${lang}`, { store: { 'openlove-carry': '{"id":"ask-first"}' } });
+    if (path !== '/') for (const c of CASES) await page.judge(c, 'no');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 320, path + lang);
+    const small = await page.$$eval('main label, main a, main button, header button', (els) => els.filter((e) => e.getBoundingClientRect().height < 44).map((e) => e.id || e.textContent));
+    assert.deepEqual(small, [], path + lang);
   }
+});
+
+test('lesson: each explanation opens only after that claim is judged, and the act only after all six', async (t) => {
+  const page = await visit(t, '/fish-test');
+  const open = () => page.$$eval('.case[data-answer]', (els) => els.filter((e) => e.querySelector('.why').checkVisibility()).map((e) => e.id));
+  assert.deepEqual(await open(), []);
+  assert.doesNotMatch(await page.locator('main').innerText(), /appetite|does not pass/);
+  for (const [i, c] of CASES.entries()) {
+    assert.equal(await page.locator('#act').isVisible(), false);
+    assert.match(await page.locator('#left').innerText(), i === 5 ? /^One more/ : new RegExp(`^${6 - i} to judge`));
+    await page.judge(c, 'no');
+    assert.deepEqual(await open(), CASES.slice(0, i + 1));
+  }
+  assert.equal(await page.locator('#act').isVisible(), true);
+  assert.equal(await page.locator('#left').isVisible(), false);
+  assert.deepEqual(page.errors, []);
+});
+
+test('lesson: the first answer stands, no score is shown, and the language switch keeps every answer', async (t) => {
+  const page = await visit(t, '/fish-test');
+  const picked = () => page.$$eval('[aria-pressed="true"]', (els) => els.map((e) => e.dataset.judge));
+  await page.focus('#fish [data-judge="yes"]');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.judge), 'yes', 'the keyboard keeps its place');
+  await page.click('#fish [data-judge="no"]', { force: true }); // marked disabled, but a finger can still press it
+  assert.deepEqual(await picked(), ['yes']);
+  await page.click('#langBtn');
+  assert.deepEqual(await picked(), ['yes']);
+  assert.match(await page.title(), /魚之樂試金石/);
+  assert.match(await page.locator('#fish .why').innerText(), /通不過/);
+  for (const c of CASES.slice(1)) await page.judge(c, 'no');
+  const text = await page.locator('main').innerText();
+  assert.doesNotMatch(text, /\d\s*\/\s*6|分數|score/i);
+  assert.deepEqual(text.split('\n').filter((l) => l.trim() && !/[\u4e00-\u9fff]/.test(l)), [], 'no English-only line');
+});
+
+test('lesson to loop: in both languages the act lands under the deed, once, and leaves the day after it is done', async (t) => {
+  for (const [lang, words] of [['en', /What would make today easier/], ['zh', /今日怎樣可以令你輕鬆一點/]]) {
+    const page = await visit(t, `/fish-test?lang=${lang}`);
+    for (const c of CASES) await page.judge(c, 'unsure');
+    await page.click('#carry');
+    await page.waitForSelector('#carried:not([hidden])');
+    assert.match(await page.locator('li:has([data-act="deed"]) #carried').innerText(), words);
+    assert.equal(await page.getAttribute('html', 'lang'), lang === 'zh' ? 'zh-Hant-HK' : 'en');
+    assert.equal(new URL(page.url()).searchParams.has('carry'), false, 'a reload cannot hand it over again');
+    assert.deepEqual(await page.ticked(), [], 'carrying is not doing');
+    await page.reload();
+    assert.equal(await page.carried(), true);
+    await page.act('deed');
+    assert.equal(await page.carried(), true, 'still there on the day it is done');
+    await page.clock.setFixedTime(new Date('2027-01-01T09:00:00'));
+    await page.reload();
+    assert.equal(await page.carried(), false);
+    assert.deepEqual(await page.saved(), { '2026-12-31': ['deed'] });
+    assert.deepEqual(page.errors, []);
+  }
+});
+
+test('the carried act can be removed, waits while undone, and comes back when a tick is undone', async (t) => {
+  const page = await visit(t, '/?carry=ask-first');
+  await page.act('deed'); await page.act('deed');
+  await page.clock.setFixedTime(new Date('2027-01-02T09:00:00'));
+  await page.reload();
+  assert.equal(await page.carried(), true, 'an undone act waits');
+  await page.click('#dropCarried');
+  await page.reload();
+  assert.equal(await page.carried(), false);
+});
+
+test('the handover survives blocked storage, and ignores an unknown or damaged act', async (t) => {
+  const blocked = await visit(t, '/?carry=ask-first', { init: () => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+  } });
+  assert.equal(await blocked.carried(), true);
+  assert.match(await blocked.now(), /did not save/);
+  await blocked.act('deed'); await blocked.click('#dropCarried');
+  assert.equal(await blocked.carried(), false);
+  assert.deepEqual(blocked.errors, []);
+  for (const bad of ['constructor', '<b>x</b>', '']) {
+    const page = await visit(t, '/?carry=' + encodeURIComponent(bad), { store: { 'openlove-carry': '{oops' } });
+    assert.equal(await page.carried(), false, bad);
+    assert.deepEqual(page.errors, []);
+  }
+});
+
+test('without JavaScript the whole lesson can still be read', async (t) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  t.after(() => context.close());
+  const page = await context.newPage();
+  await page.goto(base + '/fish-test');
+  assert.equal(await page.locator('.why:visible').count(), 6);
+  assert.equal(await page.locator('#act').isVisible(), true);
 });
 
 test('an unknown path answers 404 with a way home', async () => {

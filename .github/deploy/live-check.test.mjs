@@ -40,6 +40,14 @@ test('drift (other bundle, missing file, unreachable origin) fails', async () =>
   const down = await checkOrigin(out(), 'https://x.test', async () => { throw new Error('down') })
   assert.equal(down.misses.length, 3)
 })
+test('every other page and its scripts are compared too, at its address without .html; 404.html is not', async () => {
+  const d = out(), page = '<script src="/lesson.js"></script>'
+  writeFileSync(join(d, 'lesson.html'), page); writeFileSync(join(d, 'lesson.js'), 'L'); writeFileSync(join(d, '404.html'), 'nf')
+  const site = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B', '/lesson': page, '/lesson.js': 'L' }
+  assert.deepEqual((await checkOrigin(d, 'https://x.test', served(site))).misses, [])
+  const old = await checkOrigin(d, 'https://x.test', served({ ...site, '/lesson': 'old', '/lesson.js': 'old' }))
+  assert.deepEqual(old.misses.map((m) => m.path), ['/lesson', '/lesson.js'])
+})
 test('a non-200 answer is drift even when the body matches', async () => {
   const same = served({ '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B' })
   const r = await checkOrigin(out(), 'https://x.test', async (url) => new Response(await (await same(url)).arrayBuffer(), { status: 503 }))

@@ -129,7 +129,7 @@ test('the live check and the smoke check look at the same site', () => {
 // The gate on this repo's own page (script logic is tested in dawn-test-kit).
 function gate(t, breakIt = () => {}, args = ['--no-live']) {
   const d = temp(t)
-  for (const f of ['index.html', 'daily.js', 'favicon.svg', 'og.png']) cpSync(join(ROOT, f), join(d, f))
+  for (const f of ['index.html', 'site.css', 'site.js', 'daily.js', 'favicon.svg', 'og.png']) cpSync(join(ROOT, f), join(d, f))
   breakIt(d)
   const r = spawnSync('python3', [join(ROOT, '.smoke/check-site.py'), '--json', '--repo', d, ...args], {
     encoding: 'utf8', timeout: 60_000, env: { ...process.env, CHECK_SITE_CHROME: 'none' },
@@ -151,6 +151,7 @@ for (const [what, check, breakIt] of [
   ['language button gone', 'lang', edit(/<button class="btn" id="langBtn".*?<\/button>/g, '')],
   ['all paragraphs gone', 'text', edit(/<(p|li|span) [^>]*>[^<]*<\/\1>/g, '')],
   ['og.png missing', 'og', (d) => rmSync(join(d, 'og.png'))],
+  ['site.css missing', 'assets', (d) => rmSync(join(d, 'site.css'))],
   ['daily.js missing', 'assets', (d) => rmSync(join(d, 'daily.js'))],
   ['favicon missing', 'assets', (d) => rmSync(join(d, 'favicon.svg'))],
 ]) {

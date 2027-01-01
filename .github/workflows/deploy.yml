@@ -38,7 +38,7 @@ jobs:
       - name: Tests (gate)
         run: python3 .smoke/check-site.py --no-live
       - name: Stage site files
-        run: mkdir -p _site && cp index.html daily.js 404.html favicon.svg og.png sitemap.xml robots.txt _site/
+        run: mkdir -p _site && cp index.html fish-test.html site.css site.js daily.js fish-test.js 404.html favicon.svg og.png og-fish-test.png sitemap.xml robots.txt _site/
       - name: Deploy seam tests
         run: node --test .github/deploy/*.test.mjs
       - name: Browser tests

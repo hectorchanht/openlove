@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// Dawn rule: deployed == in GitHub. The built shell (<out>/index.html) and
-// every same-origin .js/.css/.mjs file it references must byte-match (md5)
+// Dawn rule: deployed == in GitHub. Every built page (<out>/*.html, served
+// without the extension; 404.html is answered only on a miss, so it is left out)
+// and every same-origin .js/.css/.mjs file a page references must byte-match (md5)
 // what the origin serves; any miss = the origin does not serve this commit.
 // Usage: node .github/deploy/live-check.mjs <outDir> <origin> [origin ...]
 // Exit 0 = every origin serves this build; 1 = drift (each miss printed).
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -22,11 +23,12 @@ export function diffBuild(want, got) {
 }
 
 export async function checkOrigin(out, origin, fetchImpl = fetch) {
-  const html = readFileSync(join(out, 'index.html'))
-  const files = shellFiles(html.toString('utf8'))
+  const pages = { '/': readFileSync(join(out, 'index.html')) }
+  for (const f of readdirSync(out)) if (/\.html$/.test(f) && f !== 'index.html' && f !== '404.html') pages['/' + f.slice(0, -5)] = readFileSync(join(out, f))
+  const files = [...new Set(Object.entries(pages).flatMap(([p, html]) => [p, ...shellFiles(html.toString('utf8'))]))].sort()
   const want = {}, got = {}
   for (const p of files) {
-    want[p] = md5(p === '/' ? html : readFileSync(join(out, p)))
+    want[p] = md5(pages[p] ?? readFileSync(join(out, p)))
     try {
       const r = await fetchImpl(origin.replace(/\/$/, '') + p, { redirect: 'follow', headers: { 'cache-control': 'no-cache' } })
       got[p] = r.status === 200 ? md5(Buffer.from(await r.arrayBuffer())) : null
