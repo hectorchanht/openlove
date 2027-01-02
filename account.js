@@ -8,8 +8,8 @@ OpenLove.account = (function () {
       sentTo: function (email) { return 'We sent a 6-digit code to ' + email + '. It works for 15 minutes. You can also open the link in that email.'; },
       signedInAs: function (email) { return 'Signed in as ' + email + '.'; },
       signedIn: 'You are signed in. The days ticked on this device are on your account now.',
-      signedOut: 'You are signed out. Your ticks are on your account, and no copy is left on this device.',
-      erased: 'Your account is deleted, with every tick on it.',
+      signedOut: 'You are signed out. Your ticks are on your account, no copy is left on this device, and it has no reminder.',
+      erased: 'Your account is deleted, with every tick and reminder on it.',
       late: 'Some ticks have not reached your account yet. They are kept on this device and sent next time.',
       errors: {
         'invalid-email': 'That email address does not look right. Check it and try again.',
@@ -24,8 +24,8 @@ OpenLove.account = (function () {
       sentTo: function (email) { return '6 位數字驗證碼已寄往 ' + email + '，15 分鐘內有效。你也可以開啟電郵內的連結。'; },
       signedInAs: function (email) { return '已登入：' + email; },
       signedIn: '已登入。此裝置的記錄已移至你的帳戶。',
-      signedOut: '已登出。記錄存於你的帳戶，此裝置不留副本。',
-      erased: '帳戶已刪除，其中的記錄亦已全部刪除。',
+      signedOut: '已登出。記錄存於你的帳戶，此裝置不留副本，亦不再收到提醒。',
+      erased: '帳戶已刪除，其中的記錄與提醒亦已全部刪除。',
       late: '部分記錄尚未送達帳戶。現存於此裝置，下次會自動送出。',
       errors: {
         'invalid-email': '電郵地址似乎有誤，請檢查後再試。',
@@ -69,14 +69,18 @@ OpenLove.account = (function () {
     }).then(function () { render(); });
   }
   // A button that waits is off, with a spinner in it, until the answer is back.
-  function submit(button, call, ok) {
+  function busy(button, call) {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
-    note = '';
-    render();
-    tell(call, ok).then(function () {
+    return call.then(function () {
       button.disabled = false;
       button.removeAttribute('aria-busy');
+    });
+  }
+  function submit(button, call, ok) {
+    note = '';
+    render();
+    busy(button, tell(call, ok)).then(function () {
       if (!$('codeForm').hidden) $('code').focus(); else $('account').focus({ preventScroll: true });
     });
   }
@@ -97,10 +101,10 @@ OpenLove.account = (function () {
   });
   $('linkNo').addEventListener('click', function () { token = note = ''; render(); $('account').focus({ preventScroll: true }); });
   $('otherEmail').addEventListener('click', function () { mailedTo = note = ''; render(); $('email').focus(); });
-  $('signOut').addEventListener('click', function () { token = ''; submit(this, record.signOut(), 'signedOut'); });
+  $('signOut').addEventListener('click', function () { token = ''; submit(this, record.signOut().then(OpenLove.reminder.leave), 'signedOut'); });
   $('eraseBtn').addEventListener('click', function () { asking = true; note = ''; render(); $('eraseNo').focus(); });
   $('eraseNo').addEventListener('click', function () { asking = false; render(); $('eraseBtn').focus(); });
-  $('eraseYes').addEventListener('click', function () { token = ''; submit(this, record.erase(), 'erased'); });
+  $('eraseYes').addEventListener('click', function () { token = ''; submit(this, record.erase().then(OpenLove.reminder.leave), 'erased'); });
 
   function quietly() { record.refresh().catch(function () {}); } // no answer: the page works from this device
   document.addEventListener('visibilitychange', function () { if (!document.hidden && record.signedIn()) quietly(); });
@@ -118,5 +122,5 @@ OpenLove.account = (function () {
     $('account').scrollIntoView();
     $('account').focus({ preventScroll: true });
   });
-  return { render: render };
+  return { render: render, busy: busy };
 })();

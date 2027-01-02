@@ -82,7 +82,7 @@ async function origin(t, files) {
   t.after(() => s.close())
   return `http://127.0.0.1:${s.address().port}`
 }
-const GOOD = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B', '/api/record': '{"ready":true}' }
+const GOOD = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B', '/api/record': '{"ready":true}', '/api/reminder': '{"ready":true}', '/api/reminder/tick': '{}' }
 
 test('CLI exits 2 without an out dir or an origin', async () => {
   assert.equal((await cli()).code, 2)
@@ -117,4 +117,15 @@ test('the live check asks the record API, and a page or an error in its place is
   const answers = (body, status = 200) => async (url) => { assert.equal(url, 'https://x.test/api/record'); return new Response(body, { status }) }
   assert.equal(await checkApi('https://x.test/', answers('{"ready":true}')), true)
   for (const bad of [answers('{"ready":false}'), answers('<html>404</html>', 404), answers('<html>'), answers('{}'), answers('{"ready":true}', 500), async () => { throw new Error('down') }]) assert.equal(await checkApi('https://x.test', bad), false)
+})
+test('the live check needs the reminder to be ready, and --reminder also reports a refused push', async (t) => {
+  for (const [changed, code, says] of [[{}, 0, /live ok/], [{ '/api/reminder': '{"ready":false}' }, 1, /FAIL .*reminder is not ready/], [{ '/api/reminder/tick': undefined }, 1, /clock route/]]) {
+    const r = await cli(out(), await origin(t, { ...GOOD, ...changed }))
+    assert.equal(r.code, code, r.text); assert.match(r.text, says)
+  }
+  const { '/api/reminder/tick': _, ...silent } = GOOD // the hourly check must not wind the clock it is looking at
+  for (const [body, code, says] of [['{"ready":true}', 0, /reminder ok/], ['{"ready":false}', 1, /clock has stopped/], ['{"ready":true,"failing":true}', 1, /refused/], ['<html>', 1, /does not answer/]]) {
+    const r = await cli('--reminder', await origin(t, { ...silent, '/api/reminder': body }))
+    assert.equal(r.code, code, r.text); assert.match(r.text, says)
+  }
 })

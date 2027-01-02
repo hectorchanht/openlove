@@ -97,7 +97,7 @@ test('the roadmap lists finished steps, one next step, then any planned steps, a
   assert.deepEqual(brief.map((l) => /Done \d{4}/.test(l)), kinds.map((k) => k === 'done'))
 })
 test('Chinese copy keeps one register: written Chinese, no Cantonese words', () => {
-  for (const file of [...Object.keys(PAGES), 'daily.js', 'record.js', 'account.js', 'site.js', 'lesson.js', '404.html', 'README.md', 'docs/founding-brief.md']) {
+  for (const file of [...Object.keys(PAGES), 'daily.js', 'record.js', 'account.js', 'reminder.js', 'functions/_lib/reminders.js', 'site.js', 'lesson.js', '404.html', 'README.md', 'docs/founding-brief.md']) {
     assert.deepEqual(read(file).match(/[嘅唔咗喺啲嘢冇乜佢嗰睇俾嚟]|(?<!關)係|呢個|呢種|點樣/g), null, file)
   }
 })

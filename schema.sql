@@ -9,3 +9,4 @@ CREATE TABLE IF NOT EXISTS ticks (
   n INTEGER NOT NULL,
   PRIMARY KEY (user_id, day, act)
 ) WITHOUT ROWID;
+-- The reminder's two tables are made by the Function itself: functions/_lib/reminders.js.

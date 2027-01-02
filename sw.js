@@ -17,6 +17,8 @@ self.DAWN_OFFLINE = [
   "/oneself",
   "/partner",
   "/record.js",
+  "/reminder-sw.js",
+  "/reminder.js",
   "/site.css",
   "/site.js",
   "/site.webmanifest",

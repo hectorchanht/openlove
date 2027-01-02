@@ -9,17 +9,23 @@ export function accounts() {
   const db = new DatabaseSync(':memory:'); // foreign keys are on, as on D1
   db.exec(sql('test/node_modules/@dawn-studio/auth/schema.sql'));
   db.exec(sql('schema.sql'));
+  let last = Promise.resolve(); // one batch at a time, as on D1
   const ACCOUNTS_DB = {
     prepare: (query) => ({
       bind: (...args) => ({
         first: async () => db.prepare(query).get(...args) ?? null,
         run: async () => db.prepare(query).run(...args),
+        now: () => db.prepare(query).run(...args),
         all: async () => ({ results: db.prepare(query).all(...args).map((row) => ({ ...row })) }),
       }),
     }),
-    batch: async (statements) => {
-      db.exec('BEGIN');
-      try { for (const s of statements) await s.run(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+    batch: (statements) => {
+      const done = last.then(() => {
+        db.exec('BEGIN');
+        try { for (const s of statements) s.now(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+      });
+      last = done.catch(() => {});
+      return done;
     },
   };
   const mail = [];

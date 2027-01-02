@@ -4,10 +4,14 @@
 //   POST /api/auth/link      {email, lang} sends the sign-in button and the 6-digit code
 //   POST /api/auth/code      {email, code}     POST /api/auth/verify {token}     POST /api/auth/logout
 //   POST /api/account/delete erases everything kept about the signed-in visitor
-// Bindings: ACCOUNTS_DB (D1), RESEND_API_KEY (secret). Preview and production each have their own.
+//   GET  /api/reminder       {ready, key, failing}: may this page offer a daily reminder? (functions/_lib/reminders.js)
+//   POST /api/reminder/on    {endpoint, keys, at, zone, lang} for the signed-in visitor     POST /api/reminder/off {endpoint}
+//   POST /api/reminder/check {endpoint} answers {on: {at, zone, lang} | null}               POST /api/reminder/tick the clock
+// Bindings: ACCOUNTS_DB (D1), RESEND_API_KEY and VAPID_KEYS (secrets). Preview and production each have their own.
 import {
   createD1Store, defineAuth, destroySession, getSession, requestIp, requestMagicLink, sessionCookie, verifyCode, verifyMagicToken,
 } from '../_vendor/dawn-auth.js';
+import * as reminders from '../_lib/reminders.js';
 
 // The acts in index.html, checked against the page by test/account.test.mjs.
 export const ACTS = ['say', 'deed', 'attend'];
@@ -33,9 +37,13 @@ export async function onRequest({ request, env }) {
   const url = new URL(request.url);
   const route = `${request.method} ${url.pathname}`;
   const db = env.ACCOUNTS_DB;
+  if (route === 'GET /api/reminder') return json(await reminders.state(env));
   if (!db || !env.RESEND_API_KEY) {
     return route === 'GET /api/record' ? json({ ready: false, user: null, ticks: [] }) : json({ err: 'not-configured' }, 503);
   }
+
+  // No origin and no key: the clock is not a browser, and a call by anyone else only sends what is due anyway.
+  if (route === 'POST /api/reminder/tick') return env.VAPID_KEYS ? json(await reminders.tick(env)) : json({ err: 'not-configured' }, 503);
 
   const auth = defineAuth({
     appName: 'OpenLove',
@@ -75,6 +83,17 @@ export async function onRequest({ request, env }) {
       }
       return answer(session);
     }
+    case '/api/reminder/on': {
+      const session = await getSession(store, auth, request);
+      if (!session) return json({ err: 'signed-out' }, 401);
+      const err = await reminders.turnOn(env, session.user.id, body);
+      return err ? json({ err }, err === 'not-ready' ? 503 : 400) : json({ ok: true }, 200, session.setCookie);
+    }
+    case '/api/reminder/off':
+      await reminders.turnOff(env, body);
+      return json({ ok: true });
+    case '/api/reminder/check':
+      return json({ on: await reminders.check(env, body) });
     case '/api/account/delete': {
       const session = await getSession(store, auth, request);
       if (!session) return json({ err: 'signed-out' }, 401);
@@ -85,7 +104,7 @@ export async function onRequest({ request, env }) {
         db.prepare('DELETE FROM sessions WHERE user_id = ?').bind(id),
         db.prepare('DELETE FROM magic_tokens WHERE email = ?').bind(email),
         db.prepare('DELETE FROM rate_limits WHERE key IN (?, ?)').bind(`ml:email:${email}`, `vc:email:${email}`),
-        db.prepare('DELETE FROM users WHERE id = ?').bind(id),
+        db.prepare('DELETE FROM users WHERE id = ?').bind(id), // takes the reminders with it (ON DELETE CASCADE)
       ]);
       return json({ ok: true }, 200, (await destroySession(store, auth, request)).clearCookie);
     }

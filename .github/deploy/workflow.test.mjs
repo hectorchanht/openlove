@@ -59,16 +59,17 @@ test('only main with PROD_DEPLOY on can touch production', () => {
   const preview = step('Deploy to Cloudflare Pages preview')
   assert.match(preview.if, /^github\.ref == 'refs\/heads\/preview' && /)
   assert.match(preview.run, /--branch preview /)
-  assert.doesNotMatch(preview.run, /--branch main|ORIGIN|api\.cloudflare\.com/)
-  const touching = steps.filter((s) => s !== preview && /wrangler|api\.cloudflare\.com/.test(s.run))
-  assert.equal(touching.length, 3)
+  assert.doesNotMatch(preview.run, /--branch main|ORIGIN|api\.cloudflare\.com|production|--env=?""/)
+  assert.match(preview.run, /vapid-keys\.mjs "\$PROJECT" preview\n[\s\S]*wrangler@4 deploy .*--env preview/)
+  const touching = steps.filter((s) => s !== preview && /wrangler|api\.cloudflare\.com|vapid-keys/.test(s.run))
+  assert.equal(touching.length, 5)
   for (const s of touching) assert.match(s.if, /(^|&& )env\.PROD == 'true'( &&|$)/, s.name)
 })
 test('a branch run never carries the deploy check name', () => {
   assert.match(YML, /^ {4}name: \$\{\{ github\.ref == 'refs\/heads\/main' && 'deploy' \|\| 'build-verify' \}\}$/m)
 })
 test('order: gates, rollback target, deploy, live check, rollback', () => {
-  const order = ['Tests (gate)', 'Stage site files', 'Deploy seam tests', 'Browser tests', 'Credentials present', 'Previous production deployment', 'Deploy to Cloudflare Pages', 'Live == this build', 'Roll production back'].map(at)
+  const order = ['Tests (gate)', 'Stage site files', 'Deploy seam tests', 'Browser tests', 'Credentials present', 'Previous production deployment', 'Keys of the daily reminder', 'Deploy to Cloudflare Pages', 'Deploy the clock', 'Live == this build', 'Roll production back'].map(at)
   assert.deepEqual(order, [...order].sort((a, b) => a - b))
   assert.doesNotMatch(YML, /continue-on-error/)
 })
@@ -133,7 +134,7 @@ test('the live check and the smoke check look at the same site', () => {
 // The gate on this repo's own page (script logic is tested in dawn-test-kit).
 function gate(t, breakIt = () => {}, args = ['--no-live']) {
   const d = temp(t)
-  for (const f of ['index.html', 'site.css', 'site.js', 'analytics.js', 'record.js', 'account.js', 'daily.js', 'favicon.svg', 'og.png', 'site.webmanifest', 'apple-touch-icon.png']) cpSync(join(ROOT, f), join(d, f))
+  for (const f of ['index.html', 'site.css', 'site.js', 'analytics.js', 'record.js', 'account.js', 'reminder.js', 'daily.js', 'favicon.svg', 'og.png', 'site.webmanifest', 'apple-touch-icon.png']) cpSync(join(ROOT, f), join(d, f))
   breakIt(d)
   const r = spawnSync('python3', [join(ROOT, '.smoke/check-site.py'), '--json', '--repo', d, ...args], {
     encoding: 'utf8', timeout: 60_000, env: { ...process.env, CHECK_SITE_CHROME: 'none' },
@@ -153,7 +154,7 @@ for (const [what, check, breakIt] of [
   ['END GOAL section gone', 'goal', edit(/END GOAL|最終目標/g, 'x')],
   ['ROADMAP section gone', 'roadmap', edit(/roadmap|路線圖/gi, 'x')],
   ['language button gone', 'lang', edit(/<button class="btn" id="langBtn".*?<\/button>/g, '')],
-  ['all paragraphs gone', 'text', edit(/<(p|li|span|label|h3) [^>]*>[^<]*<\/\1>/g, '')],
+  ['all paragraphs gone', 'text', edit(/<(p|li|span|label|h3|button) (?!class="btn" id="langBtn")[^>]*>[^<]*<\/\1>/g, '')],
   ['og.png missing', 'og', (d) => rmSync(join(d, 'og.png'))],
   ['site.css missing', 'assets', (d) => rmSync(join(d, 'site.css'))],
   ['daily.js missing', 'assets', (d) => rmSync(join(d, 'daily.js'))],
@@ -174,4 +175,10 @@ test('the deploy gate runs every node test file', () => {
 test('an unknown path has a 404 page to serve', () => {
   assert.ok(existsSync(join(ROOT, '404.html')))
   assert.match(step('Stage site files').run, /\b404\.html\b/)
+})
+test('each clock calls its own site, every minute', () => {
+  const clock = JSON.parse(readFileSync(join(ROOT, 'clock/wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''))
+  assert.equal(clock.vars.SITE, YML.match(/ORIGIN: (\S+)/)[1])
+  assert.equal(clock.env.preview.vars.SITE, 'https://preview.openlove.pages.dev')
+  assert.deepEqual(clock.triggers.crons, ['* * * * *'])
 })

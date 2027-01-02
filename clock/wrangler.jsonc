@@ -1,0 +1,13 @@
+// Deployed by .github/workflows/deploy.yml: `--env preview` from the branch preview, `--env ""` from main.
+{
+  "name": "openlove-clock",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+  "vars": { "SITE": "https://openlove.dawnstudio.app" },
+  "env": {
+    "preview": { "vars": { "SITE": "https://preview.openlove.pages.dev" } }
+  }
+}

@@ -6,7 +6,7 @@
 
 網站：https://openlove.dawnstudio.app/
 
-狀態：每日流程、七課、每週一問，以及 Dawn 帳戶的同一份記錄已上線（2027-01-01）。下一步：每日提醒，由你選擇是否開啟。
+狀態：每日流程、七課、每週一問、Dawn 帳戶的同一份記錄，以及由你選擇是否開啟的每日提醒已上線（2027-01-02）。下一步：以一條問題，助你留意對方所需。
 
 ## 記錄與帳戶
 
@@ -14,6 +14,7 @@
 
 - API：`functions/api/[[path]].js`。登入：`@dawn-studio/auth`，以自動生成的副本存於 `functions/_vendor/`（更新方法見 `test/vendor.mjs`）。
 - Pages 項目的 bindings：`ACCOUNTS_DB`（D1，先套用 auth 套件的 `schema.sql`，再套用此 repo 的）及 `RESEND_API_KEY`（secret）。Preview 與 production 各用獨立的一套。未設定時，頁面會隱藏登入功能，只使用裝置上的記錄。
+- 每日提醒：`functions/_lib/reminders.js` 以 Web Push 寄出，每部裝置一行，屬於帳戶。`clock/` 是 Worker，每分鐘呼叫 `POST /api/reminder/tick`，不持有 key 或資料庫。Deploy 會為每個環境製作一次 key pair（`VAPID_KEYS`）。時鐘若停，十分鐘後網頁不再提供提醒，`reminder` workflow 亦於一小時內轉紅。
 - 推送至 `preview` branch，可先在 https://preview.openlove.pages.dev 試用改動，再推送至 `main`。
 - 測試：`cd test && npm ci && npm test`。
 
