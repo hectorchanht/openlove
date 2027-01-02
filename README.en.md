@@ -6,7 +6,7 @@ Love is the highest level of everything.
 
 Live: https://openlove.dawnstudio.app/
 
-Status: The daily loop, seven lessons and the weekly question are live (2027-01-01). Next: one record on your Dawn account; it is built and not switched on yet.
+Status: The daily loop, seven lessons, the weekly question and one record on your Dawn account are live (2027-01-01). Next: a daily reminder, if you want one.
 
 ## The record and the account
 

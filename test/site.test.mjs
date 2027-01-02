@@ -136,10 +136,10 @@ test('繁中 translates the whole page, is in the URL, and is remembered', async
 test('the roadmap shows real next steps in both languages and links the founding brief', async (t) => {
   const page = await visit(t);
   const steps = () => page.locator('h2:has-text("ROADMAP") + ol, h2:has-text("路線圖") + ol').innerText();
-  assert.match(await steps(), /oneself and for enemies.*\(done 2027-01-01\)\n.*One record on your Dawn account.*\(next\)/s);
+  assert.match(await steps(), /One record on your Dawn account.*\(done 2027-01-01\)\n.*A daily reminder.*\(next\)/s);
   assert.equal(await page.getAttribute('#briefLink', 'href'), 'https://github.com/hectorchanht/openlove/blob/main/docs/founding-brief.md');
   await page.click('#langBtn');
-  assert.match(await steps(), /自己與敵人.*完成）\n.*Dawn 帳戶.*（下一步）/s);
+  assert.match(await steps(), /Dawn 帳戶.*完成）\n.*每日提醒.*（下一步）/s);
 });
 
 const LESSONS = {
