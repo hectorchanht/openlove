@@ -4,7 +4,7 @@ self.addEventListener('push', function (event) {
   var m = {};
   try { m = event.data.json(); } catch (e) { /* shown with the default words */ }
   event.waitUntil(self.registration.showNotification(m.title || 'OpenLove', {
-    body: m.body || '', lang: m.lang || 'en', tag: 'daily', icon: '/icon-192.png', badge: '/icon-192.png',
+    body: m.body || '', lang: m.lang || 'en', tag: 'daily', icon: '/icon-192.png', badge: '/badge-96.png',
     actions: m.stop ? [{ action: 'stop', title: m.stop }] : []
   }));
 });

@@ -40,7 +40,7 @@ jobs:
       - name: Tests (gate)
         run: python3 .smoke/check-site.py --no-live
       - name: Stage site files
-        run: mkdir -p _site && cp index.html fish-test.html family.html partner.html friends.html strangers.html oneself.html enemies.html site.css site.js analytics.js record.js account.js reminder.js reminder-sw.js daily.js lesson.js 404.html favicon.svg og.png og-fish-test.png og-family.png og-partner.png og-friends.png og-strangers.png og-oneself.png og-enemies.png sitemap.xml robots.txt sw.js site.webmanifest apple-touch-icon.png icon-192.png icon-512-maskable.png icon-512.png _site/
+        run: mkdir -p _site && cp index.html fish-test.html family.html partner.html friends.html strangers.html oneself.html enemies.html site.css site.js analytics.js record.js account.js reminder.js reminder-sw.js daily.js lesson.js 404.html favicon.svg og.png og-fish-test.png og-family.png og-partner.png og-friends.png og-strangers.png og-oneself.png og-enemies.png sitemap.xml robots.txt sw.js site.webmanifest apple-touch-icon.png icon-192.png badge-96.png icon-512-maskable.png icon-512.png _site/
       - name: Dawn Offline (sw.js lists every file the site opens with when there is no network)
         run: |
           curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/dawn-publish.mjs" https://raw.githubusercontent.com/hectorchanht/dawn-studio/main/lib/dawn-publish/v1/dawn-publish.mjs

@@ -16,6 +16,6 @@
 - Pages 項目的 bindings：`ACCOUNTS_DB`（D1，先套用 auth 套件的 `schema.sql`，再套用此 repo 的）及 `RESEND_API_KEY`（secret）。Preview 與 production 各用獨立的一套。未設定時，頁面會隱藏登入功能，只使用裝置上的記錄。
 - 每日提醒：`functions/_lib/reminders.js` 以 Web Push 寄出，每部裝置一行，屬於帳戶。`clock/` 是 Worker，每分鐘呼叫 `POST /api/reminder/tick`，不持有 key 或資料庫。Deploy 會為每個環境製作一次 key pair（`VAPID_KEYS`）。時鐘若停，十分鐘後網頁不再提供提醒，`reminder` workflow 亦於一小時內轉紅。
 - 推送至 `preview` branch，可先在 https://preview.openlove.pages.dev 試用改動，再推送至 `main`。
-- 測試：`cd test && npm ci && npm test`。
+- 測試：`cd test && npm ci && npm test`。在線上網站實測提醒（約五分鐘）：`node test/live-reminder.mjs https://preview.openlove.pages.dev`。
 
 來源：Dawn 紀錄中的創始構想檔案（2026-11-21）。
