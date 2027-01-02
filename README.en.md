@@ -16,6 +16,6 @@ Signed out, the record lives in the browser (`openlove-log`, `record.js`). Signe
 - Bindings on the Pages project: `ACCOUNTS_DB` (D1, with the auth package's `schema.sql`, then this repo's) and `RESEND_API_KEY` (secret). Preview and production each have their own. Without them the page hides sign-in and works from the device.
 - The daily reminder: `functions/_lib/reminders.js` sends Web Push, one row per device, tied to the account. `clock/` is a Worker that calls `POST /api/reminder/tick` every minute; it has no key and no database. The deploy makes the key pair (`VAPID_KEYS`) once per environment. If the clock stops, the page stops offering the reminder after ten minutes, and the `reminder` workflow goes red within the hour.
 - Push to the branch `preview` to try a change on https://preview.openlove.pages.dev before `main`.
-- Tests: `cd test && npm ci && npm test`.
+- Tests: `cd test && npm ci && npm test`. The reminder on a live site, about five minutes: `node test/live-reminder.mjs https://preview.openlove.pages.dev` (throwaway account, real push service, the site's own clock).
 
 Source: founding idea file in Dawn's records (2026-11-21).
