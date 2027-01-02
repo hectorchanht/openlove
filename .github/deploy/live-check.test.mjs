@@ -82,7 +82,7 @@ async function origin(t, files) {
   t.after(() => s.close())
   return `http://127.0.0.1:${s.address().port}`
 }
-const GOOD = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B', '/api/record': '{"ready":false}' }
+const GOOD = { '/': HTML, '/assets/a.js': 'A', '/_app/b.css': 'B', '/api/record': '{"ready":true}' }
 
 test('CLI exits 2 without an out dir or an origin', async () => {
   assert.equal((await cli()).code, 2)
@@ -115,7 +115,6 @@ test('checks scripts/styles referenced with a query string', { todo: 'shellFiles
 test('the live check asks the record API, and a page or an error in its place is a miss', async () => {
   const { checkApi } = await import('./live-check.mjs')
   const answers = (body, status = 200) => async (url) => { assert.equal(url, 'https://x.test/api/record'); return new Response(body, { status }) }
-  assert.equal(await checkApi('https://x.test/', answers('{"ready":false}')), true)
-  assert.equal(await checkApi('https://x.test', answers('{"ready":true}')), true)
-  for (const bad of [answers('<html>404</html>', 404), answers('<html>'), answers('{}'), answers('{"ready":true}', 500), async () => { throw new Error('down') }]) assert.equal(await checkApi('https://x.test', bad), false)
+  assert.equal(await checkApi('https://x.test/', answers('{"ready":true}')), true)
+  for (const bad of [answers('{"ready":false}'), answers('<html>404</html>', 404), answers('<html>'), answers('{}'), answers('{"ready":true}', 500), async () => { throw new Error('down') }]) assert.equal(await checkApi('https://x.test', bad), false)
 })
