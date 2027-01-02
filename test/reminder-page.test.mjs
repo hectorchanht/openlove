@@ -164,7 +164,7 @@ test('320 px, both languages: nothing overflows, every control is a 44 px target
 });
 });
 
-test('the notification: shown with what was sent; a press opens the page; its button stops the reminder for good', async () => {
+test('the notification: shown with what was sent; a press opens the page; its button stops the reminder for good', async (t) => {
   const handlers = {}, shown = [], opened = [], told = [];
   let sub = { endpoint: 'https://push.test/x', unsubscribe: async () => { sub = null; return true; } };
   const self = {
@@ -178,6 +178,16 @@ test('the notification: shown with what was sent; a press opens the page; its bu
   await fire('push', { data: { json: () => ({ title: 'OpenLove', body: 'x', stop: 'Turn off reminders', lang: 'en' }) } });
   await fire('push', { data: null }); // every push must show something, or the browser takes the permission away
   assert.deepEqual(shown.map((n) => [n.title, n.body, n.tag, n.actions.length]), [['OpenLove', 'x', 'daily', 1], ['OpenLove', '', 'daily', 0]]);
+  // Android draws the badge from its see-through parts alone: an opaque picture is a white square in the status bar.
+  const page = await visit(t, '/');
+  const clear = await page.evaluate(async (src) => {
+    const img = Object.assign(new Image(), { src }), canvas = document.createElement('canvas'), g = canvas.getContext('2d');
+    await img.decode();
+    canvas.width = img.width; canvas.height = img.height; g.drawImage(img, 0, 0);
+    const a = g.getImageData(0, 0, img.width, img.height).data.filter((_, i) => i % 4 === 3);
+    return a.filter((v) => v === 0).length / a.length;
+  }, shown[0].badge);
+  assert.ok(clear > 0.4 && clear < 0.95, `${clear} of the badge is see-through`);
   await press('');
   assert.deepEqual([opened, !!sub], [['/#daily'], true]);
   await press('stop');

@@ -3,6 +3,7 @@ self.DAWN_OFFLINE = [
   "/account.js",
   "/analytics.js",
   "/apple-touch-icon.png",
+  "/badge-96.png",
   "/daily.js",
   "/enemies",
   "/family",
