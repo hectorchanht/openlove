@@ -7,8 +7,11 @@
     "vendor": "node vendor.mjs"
   },
   "devDependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "@dawn-studio/auth": "https://github.com/hectorchanht/dawn-auth/releases/download/v0.6.1/dawn-studio-auth-0.6.1.tgz",
+    "croner": "^11.2.2",
     "esbuild": "^0.28.2",
+    "http_ece": "^1.2.3",
     "playwright-core": "^1.55.0"
   }
 }

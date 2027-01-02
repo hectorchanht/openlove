@@ -5,7 +5,10 @@
 // what the origin serves; any miss = the origin does not serve this commit.
 // The record API must answer too, switched on (GET /api/record: `ready: true`): a deploy that lost
 // its functions, its database or its mail key would hide sign-in without a word.
+// The daily reminder must be ready as well: this calls its clock route once, then asks. Whether the clock itself runs is
+// asked every hour without that call (--reminder, .github/workflows/reminder.yml).
 // Usage: node .github/deploy/live-check.mjs <outDir> <origin> [origin ...]
+//        node .github/deploy/live-check.mjs --reminder <origin>
 // Exit 0 = every origin serves this build; 1 = drift (each miss printed).
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -46,16 +49,35 @@ export async function checkApi(origin, fetchImpl = fetch) {
   } catch { return false }
 }
 
+/** '' when reminders can go out. Without `tick` it also proves that the clock has run by itself. */
+export async function checkReminder(origin, { tick = false, fetchImpl = fetch } = {}) {
+  const url = origin.replace(/\/$/, '') + '/api/reminder'
+  try {
+    if (tick && !(await fetchImpl(url + '/tick', { method: 'POST' })).ok) return 'the clock route does not answer'
+    const r = await fetchImpl(url, { headers: { 'cache-control': 'no-cache' } })
+    const { ready, failing } = r.status === 200 ? await r.json() : {}
+    if (ready !== true) return 'the reminder is not ready: its clock has stopped, or its keys are missing'
+    return failing && !tick ? 'the newest reminder was refused by a push service' : ''
+  } catch { return 'the reminder API does not answer' }
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const [outArg, ...origins] = process.argv.slice(2)
   if (!outArg || !origins.length) { console.log('usage: live-check.mjs <outDir> <origin> [origin ...]'); process.exit(2) }
+  if (outArg === '--reminder') {
+    const why = await checkReminder(origins[0])
+    console.log(why ? `::error::${origins[0]}: ${why}` : `reminder ok · ${origins[0]}`)
+    process.exit(why ? 1 : 0)
+  }
   let bad = 0
   for (const o of origins) {
     const r = await checkOrigin(resolve(outArg), o)
     for (const m of r.misses) console.log(`FAIL ${o}${m.path}  live ${m.got || 'missing'} != build ${m.want}`)
     const api = await checkApi(o)
     if (!api) console.log(`FAIL ${o}/api/record does not answer as the record API, switched on`)
-    if (r.misses.length || !api) bad++
+    const reminder = await checkReminder(o, { tick: true })
+    if (reminder) console.log(`FAIL ${o}/api/reminder: ${reminder}`)
+    if (r.misses.length || !api || reminder) bad++
     else console.log(`live ok · ${o} serves this build (${r.checked} files)`)
   }
   process.exit(bad ? 1 : 0)

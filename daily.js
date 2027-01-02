@@ -150,6 +150,7 @@
     $('runDays').textContent = run ? ui.run(run) : ''; // a zero is never shown: it only discourages
     $('allDays').textContent = total ? ui.total(total) : '';
     OpenLove.account.render(lang);
+    OpenLove.reminder.render(lang);
   }
 
   function showWords(el, text) { el.hidden = !text; el.textContent = text ? UI[lang].quote(text) : ''; }

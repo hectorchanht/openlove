@@ -40,7 +40,7 @@ jobs:
       - name: Tests (gate)
         run: python3 .smoke/check-site.py --no-live
       - name: Stage site files
-        run: mkdir -p _site && cp index.html fish-test.html family.html partner.html friends.html strangers.html oneself.html enemies.html site.css site.js analytics.js record.js account.js daily.js lesson.js 404.html favicon.svg og.png og-fish-test.png og-family.png og-partner.png og-friends.png og-strangers.png og-oneself.png og-enemies.png sitemap.xml robots.txt sw.js site.webmanifest apple-touch-icon.png icon-192.png icon-512-maskable.png icon-512.png _site/
+        run: mkdir -p _site && cp index.html fish-test.html family.html partner.html friends.html strangers.html oneself.html enemies.html site.css site.js analytics.js record.js account.js reminder.js reminder-sw.js daily.js lesson.js 404.html favicon.svg og.png og-fish-test.png og-family.png og-partner.png og-friends.png og-strangers.png og-oneself.png og-enemies.png sitemap.xml robots.txt sw.js site.webmanifest apple-touch-icon.png icon-192.png icon-512-maskable.png icon-512.png _site/
       - name: Dawn Offline (sw.js lists every file the site opens with when there is no network)
         run: |
           curl -fsSL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/dawn-publish.mjs" https://raw.githubusercontent.com/hectorchanht/dawn-studio/main/lib/dawn-publish/v1/dawn-publish.mjs
@@ -57,7 +57,9 @@ jobs:
       - name: Deploy to Cloudflare Pages preview, and check it
         if: github.ref == 'refs/heads/preview' && vars.PROD_DEPLOY == 'on'
         run: |
+          node .github/deploy/vapid-keys.mjs "$PROJECT" preview
           npx --yes wrangler@4 pages deploy "$OUT" --project-name "$PROJECT" --branch preview --commit-hash "$GITHUB_SHA" --commit-dirty=true
+          npx --yes wrangler@4 deploy --config clock/wrangler.jsonc --env preview
           for i in 1 2 3 4 5 6; do node .github/deploy/live-check.mjs "$OUT" "https://preview.$PROJECT.pages.dev" && exit 0; echo "try $i: preview is not this build yet; waiting 20 s"; sleep 20; done; exit 1
       - name: Previous production deployment (rollback target)
         if: env.PROD == 'true'
@@ -66,11 +68,17 @@ jobs:
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).result?.canonical_deployment?.id||""))')
           echo "PREV_ID=$id" >> "$GITHUB_ENV"; echo "rollback target: ${id:-none}"
+      - name: Keys of the daily reminder (made once, never replaced)
+        if: env.PROD == 'true'
+        run: node .github/deploy/vapid-keys.mjs "$PROJECT" production
       - name: Deploy to Cloudflare Pages
         if: env.PROD == 'true'
         run: |
           npx --yes wrangler@4 pages deploy "$OUT" --project-name "$PROJECT" --branch main \
             --commit-hash "$GITHUB_SHA" --commit-message "$(git log -1 --format=%s | head -c 300)" --commit-dirty=true
+      - name: Deploy the clock of the daily reminder
+        if: env.PROD == 'true'
+        run: npx --yes wrangler@4 deploy --config clock/wrangler.jsonc --env=""
       - name: Live == this build
         if: env.PROD == 'true'
         run: |

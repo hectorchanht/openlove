@@ -59,7 +59,7 @@ Teaching order: the Fish Test first, then family and partner, friends and strang
 - **OpenSchool:** OpenLove is its highest hall.
 - **Dawn Buddha:** sibling. It holds the law of no killing, only joy; OpenLove teaches the positive side.
 - **OpenDo:** prepares the daily deed. OpenLove links to it and does not copy it.
-- **Dawn account:** holds the ticks of visitors who sign in: the day and the act, never a word about another person. Lesson acts and weekly answers stay on the device. There is always one owner of the record: the device while signed out, the account once signed in. Live since 2027-01-01.
+- **Dawn account:** holds the ticks of visitors who sign in: the day and the act, never a word about another person. Lesson acts and weekly answers stay on the device. If the visitor asks for a daily reminder, the account also holds its time, the time zone and the device's push address. There is always one owner of the record: the device while signed out, the account once signed in. Live since 2027-01-01.
 
 ## Roadmap
 
@@ -74,7 +74,8 @@ Each item ships alone.
 7. Friends and strangers: [would I be glad for them?](https://openlove.dawnstudio.app/friends) and [what would make this minute easier?](https://openlove.dawnstudio.app/strangers) Six claims each, judged before the reveal, one act each for the daily loop, and the help section at the end. Done 2027-01-01.
 8. Oneself and enemies: [would I treat someone I love this way?](https://openlove.dawnstudio.app/oneself) and [can I wish them well and still say no?](https://openlove.dawnstudio.app/enemies) Six cases each, judged before the reveal, and one act each for the daily loop. Help is linked before the first case, and the help section of every lesson now covers self-harm. Done 2027-01-01.
 9. One record on the Dawn account: [sign in by email](https://openlove.dawnstudio.app/#account), and a day ticked on one device shows on the next. The signed-out page works as before. Done 2027-01-01.
-10. **A daily reminder, for those who want it.** Off until the visitor turns it on, at a time they choose, and one step to stop. It carries no word about another person and never scolds a missed day. Done when a reminder arrives on a phone at the chosen time, and none arrives after it is turned off.
+10. [A daily reminder](https://openlove.dawnstudio.app/#reminder), for those who want it. Off until the visitor turns it on, at a time they choose in their own time zone, and one step to stop. It carries no word about another person and never mentions a missed day. Done 2027-01-02.
+11. **Notice.** Step 1 of the process, in the daily loop: one short question before the deed is prepared, to see what the person needs from their side. The answer is about another person, so it stays on the device. Done when the answer can shape that day's deed, and nothing typed leaves the device.
 
 ## Sources
 
