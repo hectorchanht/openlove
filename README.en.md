@@ -14,7 +14,7 @@ Signed out, the record lives in the browser (`openlove-log`, `record.js`). Signe
 
 - API: `functions/api/[[path]].js`. Sign-in: `@dawn-studio/auth`, as a generated copy in `functions/_vendor/` (update: `test/vendor.mjs`).
 - Bindings on the Pages project: `ACCOUNTS_DB` (D1, with the auth package's `schema.sql`, then this repo's) and `RESEND_API_KEY` (secret). Preview and production each have their own. Without them the page hides sign-in and works from the device.
-- The daily reminder: `functions/_lib/reminders.js` sends Web Push, one row per device, tied to the account. `clock/` is a Worker that calls `POST /api/reminder/tick` every minute; it has no key and no database. The deploy makes the key pair (`VAPID_KEYS`) once per environment. If the clock stops, the page stops offering the reminder after ten minutes, and the `reminder` workflow goes red within the hour.
+- The daily reminder: `functions/_lib/reminders.js` sends Web Push, one row per device, tied to the account. `clock/` is a Worker that calls `POST /api/reminder/tick` every minute; it has no key and no database. The deploy makes the key pair (`VAPID_KEYS`) once per environment. If the clock stops, the page stops offering the reminder after ten minutes, and the agent board, which looks every five minutes, raises the alarm. The `reminder` workflow is a second look: GitHub starts scheduled runs hours late, so it is no clock.
 - Push to the branch `preview` to try a change on https://preview.openlove.pages.dev before `main`.
 - Tests: `cd test && npm ci && npm test`. The reminder on a live site, about five minutes: `node test/live-reminder.mjs https://preview.openlove.pages.dev` (throwaway account, real push service, the site's own clock).
 

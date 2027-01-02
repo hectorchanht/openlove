@@ -123,9 +123,12 @@ test('the live check needs the reminder to be ready, and --reminder also reports
     const r = await cli(out(), await origin(t, { ...GOOD, ...changed }))
     assert.equal(r.code, code, r.text); assert.match(r.text, says)
   }
-  const { '/api/reminder/tick': _, ...silent } = GOOD // the hourly check must not wind the clock it is looking at
+  const { '/api/reminder/tick': _, ...silent } = GOOD // the alarm must not wind the clock it is looking at
   for (const [body, code, says] of [['{"ready":true}', 0, /reminder ok/], ['{"ready":false}', 1, /clock has stopped/], ['{"ready":true,"failing":true}', 1, /refused/], ['<html>', 1, /does not answer/]]) {
     const r = await cli('--reminder', await origin(t, { ...silent, '/api/reminder': body }))
     assert.equal(r.code, code, r.text); assert.match(r.text, says)
   }
+  // Nobody there: not the same as a stopped clock. The board reads 75 as "not checked"; in Actions it is red all the same.
+  const r = await cli('--reminder', 'http://127.0.0.1:9')
+  assert.equal(r.code, 75, r.text); assert.match(r.text, /no answer/)
 })

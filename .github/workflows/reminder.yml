@@ -1,6 +1,9 @@
 # The daily reminder has a clock of its own (clock/, a Worker that runs every minute). If it stops, nobody is reminded and
-# nothing else breaks, so this looks every hour: red when the clock has been silent for ten minutes, or when the newest
+# nothing else breaks, so something must look: red when the clock has been silent for ten minutes, or when the newest
 # answer from a push service was a refusal. Heal: run the deploy workflow on main, which deploys the clock again.
+# The alarm that keeps time is the agent board: it runs the same check every five minutes (entry `openlove-reminder` in
+# hectorchanht/agent-board, assurance-registry.json). This one is the second look, for when the board's machine is off.
+# GitHub starts scheduled runs when it has room: here hours late, and it skips some. Never count on the minute below.
 name: reminder
 on:
   workflow_dispatch:
